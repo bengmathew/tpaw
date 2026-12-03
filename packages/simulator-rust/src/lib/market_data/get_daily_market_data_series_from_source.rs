@@ -60,59 +60,86 @@ async fn get_vt_and_bnd() -> Vec<VTAndBNDData> {
 }
 
 async fn get_bond_rates() -> Vec<DailyMarketDataForPresets_BondRates> {
-    async fn for_year(year: i32) -> Vec<DailyMarketDataForPresets_BondRates> {
-        let text = reqwest::Client::new()
-            .get(format!(
-                "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all",
-                year = year
-            ))
-            .query(&[
-                ("type", "daily_treasury_real_yield_curve"),
-            ])
-            .header("Cache-Control", "no-cache")
-            .send()
-            .await
-            .unwrap()
-            .text()
-            .await
-            .unwrap();
+    let start_year = get_data_start_time_in_utc().year();
+    let current_year = get_now_in_ny_tz().year();
+    // Treasury publishes a single archive for 2020–2023 and individual CSVs from 2024 onward.
+    let historical_period = (start_year <= 2023).then(|| "2020-2023".to_owned());
+    let yearly_periods = (start_year.max(2024)..=current_year).map(|year| year.to_string());
+    // Treasury can return 404 when the User-Agent header is missing.
+    let client = reqwest::Client::builder()
+        .user_agent(concat!("TPAW-Simulator/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .expect("build Treasury rates HTTP client");
+    let requests = historical_period.into_iter().chain(yearly_periods).map(|period| {
+        let client = &client;
+        async move {
+            let url = format!(
+                "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-real-yield-curve-rates-{period}.csv"
+            );
+            let text = client
+                .get(url)
+                .header("Cache-Control", "no-cache")
+                .send()
+                .await
+                .and_then(reqwest::Response::error_for_status)
+                .unwrap_or_else(|err| {
+                    panic!("Failed to download Treasury rates for {}: {}", period, err)
+                })
+                .text()
+                .await
+                .unwrap_or_else(|err| {
+                    panic!("Failed to read Treasury rates for {}: {}", period, err)
+                });
+            parse_bond_rates(&text, start_year)
+        }
+    });
 
-        let rows: Vec<Vec<&str>> = text
-            .split("\n")
-            .map(|x| x.split(",").collect::<Vec<&str>>())
-            .collect();
-
-        assert!(
-            rows[0]
-                == [
-                    "Date",
-                    "\"5 YR\"",
-                    "\"7 YR\"",
-                    "\"10 YR\"",
-                    "\"20 YR\"",
-                    "\"30 YR\"",
-                ]
-        );
-
-        rows.iter()
-            .skip(1)
-            .map(|cols| DailyMarketDataForPresets_BondRates {
-                closing_time_ms: date_to_market_closing_time_ms(&cols[0], "%m/%d/%Y"),
-                five_year: parse_percent_string(cols[1]).unwrap(),
-                seven_year: parse_percent_string(cols[2]).unwrap(),
-                ten_year: parse_percent_string(cols[3]).unwrap(),
-                twenty_year: parse_percent_string(cols[4]).unwrap(),
-                thirty_year: parse_percent_string(cols[5]).unwrap(),
-            })
-            .collect()
-    }
-
-    let now_ny = get_now_in_ny_tz();
-    join_all((get_data_start_time_in_utc().year()..=now_ny.year()).map(|year| for_year(year)))
+    join_all(requests)
         .await
         .into_iter()
         .flatten()
         .sorted_by(|a, b| a.closing_time_ms.cmp(&b.closing_time_ms))
+        .collect()
+}
+
+fn parse_bond_rates(text: &str, start_year: i32) -> Vec<DailyMarketDataForPresets_BondRates> {
+    let mut csv = csv::Reader::from_reader(text.as_bytes());
+    let headers = csv.headers().expect("read Treasury real yield CSV headers");
+    let expected = ["Date", "5 YR", "7 YR", "10 YR", "20 YR", "30 YR"];
+    assert!(
+        headers.len() == expected.len()
+            && headers
+                .iter()
+                .zip(expected)
+                .all(|(actual, expected)| actual.eq_ignore_ascii_case(expected)),
+        "Unexpected Treasury real yield CSV headers: {:?}",
+        headers
+    );
+
+    csv.records()
+        .filter_map(|row| {
+            let row = row.expect("read Treasury real yield CSV row");
+            let date = NaiveDate::parse_from_str(&row[0], "%m/%d/%Y")
+                .unwrap_or_else(|err| panic!("Invalid Treasury rate date {:?}: {err}", &row[0]));
+            if date.year() < start_year {
+                return None;
+            }
+
+            let rate = |column| {
+                parse_percent_string(&row[column]).unwrap_or_else(|| {
+                    panic!("Invalid Treasury rate {:?} on {date}", &row[column]);
+                })
+            };
+            Some(DailyMarketDataForPresets_BondRates {
+                closing_time_ms: get_market_closing_time_in_ny_tz_from_naive_date(&date)
+                    .timestamp_millis(),
+                five_year: rate(1),
+                seven_year: rate(2),
+                ten_year: rate(3),
+                twenty_year: rate(4),
+                thirty_year: rate(5),
+            })
+        })
         .collect()
 }
 
@@ -314,6 +341,26 @@ mod tests {
     use rstest::rstest;
 
     use super::*;
+
+    #[rstest]
+    #[case("date,5 yr,7 yr,10 yr,20 yr,30 yr")]
+    #[case("Date,\"5 YR\",\"7 YR\",\"10 YR\",\"20 YR\",\"30 YR\"")]
+    fn test_parse_bond_rates(#[case] header: &str) {
+        let csv = format!(
+            "{header}\n12/30/2022,1.66,1.62,1.58,1.60,1.63\n01/03/2023,1.61,1.59,1.57,1.60,1.62\n"
+        );
+        assert_eq!(
+            parse_bond_rates(&csv, 2023),
+            [DailyMarketDataForPresets_BondRates {
+                closing_time_ms: date_to_market_closing_time_ms("01/03/2023", "%m/%d/%Y"),
+                five_year: 0.0161,
+                seven_year: 0.0159,
+                ten_year: 0.0157,
+                twenty_year: 0.0160,
+                thirty_year: 0.0162,
+            }]
+        );
+    }
 
     #[rstest]
     fn test_parse_percent_string() {
