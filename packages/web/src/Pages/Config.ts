@@ -1,4 +1,3 @@
-import * as process from 'process'
 import { fGet } from '../Utils/Utils'
 
 export class Config {
