@@ -1,6 +1,6 @@
+import confirm from '@inquirer/confirm'
 import { assert, fGet } from '@tpaw/common'
 import fs from 'fs-extra'
-import inquirer from 'inquirer'
 import _ from 'lodash'
 import { Message } from 'postmark'
 import { Clients } from '../../Clients.js'
@@ -15,12 +15,10 @@ cliMisc
       //500 is batch limit.
       const usersUnchunked = await Clients.prisma.user.findMany({})
 
-      const { shouldContinue } = (await inquirer.prompt({
-        type: 'confirm',
-        name: 'shouldContinue',
+      const shouldContinue = await confirm({
         message: `Are you sure you want to send this email to  ${usersUnchunked.length} users?`,
         default: false,
-      })) as unknown as { shouldContinue: boolean }
+      })
       if (!shouldContinue) return
 
       for (const usersChunk of _.chunk(usersUnchunked, 250)) {

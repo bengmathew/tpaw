@@ -1,14 +1,17 @@
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 generator pothos {
-  provider = "prisma-pothos-types"
+  provider          = "prisma-pothos-types"
+  generateDatamodel = "true"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // NOTES

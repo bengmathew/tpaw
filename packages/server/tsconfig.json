@@ -25,6 +25,7 @@
     // Input controls.
     "rootDir": "./src",
     "moduleResolution": "NodeNext",
+    "types": ["node"],
 
     "lib": ["es2018"],
 

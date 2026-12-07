@@ -1,11 +1,8 @@
-import { Prisma, PrismaClient } from '@prisma/client'
 import { setTimeout } from 'timers/promises'
 import { Clients } from '../Clients.js'
+import { Prisma } from '../generated/prisma/client.js'
 
-export type PrismaTransaction = Omit<
-  PrismaClient,
-  '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
->
+export type PrismaTransaction = Prisma.TransactionClient
 
 export const serialTransaction = async <T>(
   fn: (tx: PrismaTransaction) => Promise<T>,
@@ -13,8 +10,13 @@ export const serialTransaction = async <T>(
     retries = 3,
     onConflict = () => {},
     label,
-    timeout, 
-  }: { retries?: number; onConflict?: () =>void; label?: string; timeout?: number } = {},
+    timeout,
+  }: {
+    retries?: number
+    onConflict?: () => void
+    label?: string
+    timeout?: number
+  } = {},
 ): Promise<T> => {
   try {
     return await Clients.prisma.$transaction(fn, {
@@ -29,6 +31,11 @@ export const serialTransaction = async <T>(
     if (retries === 0 || !isConflict) throw e
     onConflict()
     await setTimeout(1000)
-    return await serialTransaction(fn, { retries: retries - 1 })
+    return await serialTransaction(fn, {
+      retries: retries - 1,
+      onConflict,
+      label,
+      timeout,
+    })
   }
 }

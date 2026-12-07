@@ -18,7 +18,6 @@ export const MonthOrDurationDisplay = React.memo(
     normValue,
   }: {
     className?: string
-    // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
     normValue:
       | NormalizedMonthNotInThePast
       | NormalizedDurationNotInThePast

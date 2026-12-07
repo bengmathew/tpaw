@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client'
 import * as Sentry from '@sentry/node'
 import {
   API,
@@ -9,7 +8,8 @@ import {
 } from '@tpaw/common'
 import { assert } from 'console'
 import _ from 'lodash'
-import * as uuid from 'uuid'
+import { randomUUID } from 'node:crypto'
+import { Prisma } from '../../../../generated/prisma/client.js'
 import {
   PrismaTransaction,
   serialTransaction,
@@ -100,7 +100,7 @@ export const userPlanCreate = async (
     currPlans.map((x) => x.slug),
   )
   const createData: Prisma.PlanWithHistoryUncheckedCreateInput = {
-    planId: uuid.v4(),
+    planId: randomUUID(),
     isMain,
     userId,
     addedToServerAt: now,

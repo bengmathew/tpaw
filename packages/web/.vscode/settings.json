@@ -1,5 +1,5 @@
 {
-  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.tsdk": "node_modules/@typescript/old/lib",
   "cSpell.words": [
     "SPAW",
     "tpaw",

@@ -1,6 +1,5 @@
 import { assert, block, fGet, noCase } from '@tpaw/common'
 import clix from 'clsx'
-import { path } from 'd3-path'
 import _ from 'lodash'
 import React, { ReactNode, useLayoutEffect, useMemo, useState } from 'react'
 import { formatCurrency } from '../../../../../../Utils/FormatCurrency'
@@ -411,23 +410,14 @@ export namespace Sankey {
             strokeWidth={height}
             fill={`url(#${gradientId})`}
             d={(() => {
-              const p = path()
-
               const bx1 = start.x + sizing.nodeXGap * 0.5
-              p.moveTo(start.x, start.y)
               const bx2 = end.x - sizing.nodeXGap * 0.5
-              p.bezierCurveTo(bx1, start.y, bx2, end.y, end.x, end.y)
-              p.lineTo(end.x, end.bottom)
-              p.bezierCurveTo(
-                bx2,
-                end.bottom,
-                bx1,
-                start.bottom,
-                start.x,
-                start.y + height,
-              )
-
-              return p.toString()
+              return [
+                `M${start.x},${start.y}`,
+                `C${bx1},${start.y},${bx2},${end.y},${end.x},${end.y}`,
+                `L${end.x},${end.bottom}`,
+                `C${bx2},${end.bottom},${bx1},${start.bottom},${start.x},${start.bottom}`,
+              ].join('')
             })()}
           />
         </>

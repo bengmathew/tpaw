@@ -17,4 +17,5 @@
 node_modules/
 config/
 dist/
+src/generated/prisma/
 .env

@@ -1,7 +1,6 @@
-import { File } from '@google-cloud/storage'
 import { API, assert } from '@tpaw/common'
 import _ from 'lodash'
-import * as uuid from 'uuid'
+import { randomUUID } from 'node:crypto'
 import { Clients } from '../../Clients.js'
 import { Config } from '../../Config.js'
 import { builder } from '../builder.js'
@@ -44,7 +43,7 @@ export const generatePDFReport = async (input: API.GeneratePDFReport.Input) => {
   const pdfBuffer = await _getPDFBufferFromPrintServer(input)
 
   const bucket = Clients.gcs.bucket(Config.google.transientDataBucket)
-  const file = new File(bucket, `${uuid.v4()}.pdf`)
+  const file = bucket.file(`${randomUUID()}.pdf`)
   let start = Date.now()
   await file.save(pdfBuffer, {
     contentType: 'application/pdf',

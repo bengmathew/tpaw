@@ -1,5 +1,5 @@
 import { API, SomePlanParams } from '@tpaw/common'
-import * as uuid from 'uuid'
+import { randomUUID } from 'node:crypto'
 import {
   PrismaTransaction,
   serialTransaction,
@@ -64,7 +64,7 @@ export const userPlanReset = async (
         createMany: {
           data: patchPlanParams.generate({ type: 'forCreate' }, [
             {
-              id: uuid.v4(),
+              id: randomUUID(),
               params: endingParams,
               change: { type: 'start', value: null },
             },

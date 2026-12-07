@@ -1,6 +1,6 @@
 import { fGet, getSlug } from '@tpaw/common'
 import fs from 'fs-extra'
-import * as uuid from 'uuid'
+import { randomUUID } from 'node:crypto'
 import { Clients } from '../../../../Clients.js'
 import {
   PrismaTransaction,
@@ -83,7 +83,7 @@ const _writeToDB = async (
   userId: string,
   label: string,
 ) => {
-  const planId = uuid.v4()
+  const planId = randomUUID()
   const destCurrPlans = await tx.planWithHistory.findMany({
     where: { userId },
   })

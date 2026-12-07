@@ -1,4 +1,3 @@
-import { PlanParamsChange, Prisma } from '@prisma/client'
 import {
   PlanParamsChangeAction,
   SomePlanParams,
@@ -9,6 +8,7 @@ import {
 } from '@tpaw/common'
 import jsonpatch, { Operation } from 'fast-json-patch'
 import _ from 'lodash'
+import { PlanParamsChange, Prisma } from '../../../generated/prisma/client.js'
 
 // TODO: Deprecated. Moved to common.
 export type PlanParamsChangePatched = {

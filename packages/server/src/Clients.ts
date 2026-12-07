@@ -1,17 +1,18 @@
 import { Logging } from '@google-cloud/logging'
 import { Storage } from '@google-cloud/storage'
-import { PrismaClient } from '@prisma/client'
-import firebase from 'firebase-admin'
-import { applicationDefault } from 'firebase-admin/app'
+import { applicationDefault, initializeApp, type App } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import postmark from 'postmark'
 import { Config } from './Config.js'
+import { PrismaClient } from './generated/prisma/client.js'
+import { createPrismaAdapter } from './Utils/PrismaAdapter.js'
 
 export class Clients {
   private static _prisma: PrismaClient | null = null
   static get prisma() {
     if (!this._prisma) {
       const prisma = new PrismaClient({
+        adapter: createPrismaAdapter(Config.google.sql.databaseURL),
         log: [
           { emit: 'event', level: 'error' },
           { emit: 'event', level: 'warn' },
@@ -36,10 +37,10 @@ export class Clients {
     return this._postmark
   }
 
-  private static _firebase: firebase.app.App | null = null
+  private static _firebase: App | null = null
   static get firebaseAuth() {
     if (!this._firebase)
-      this._firebase = firebase.initializeApp({
+      this._firebase = initializeApp({
         credential: applicationDefault(),
       })
     return getAuth(this._firebase)

@@ -7,7 +7,7 @@ import type { NextRequest } from 'next/server'
 // https://github.com/getsentry/sentry-javascript/issues/8341#issuecomment-2449890027.
 // Summary: Sentry tunnel does not work well with the authorization header used
 // for development environment. This strips the header for the tunnel.
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers)
 
   headers.delete('authorization')
@@ -22,7 +22,7 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Must match tunnelRoute in next.config.js.
+      // Must match sentryTunnelPath in src/Utils/SentryOptions.ts.
       source: '/__ingress',
       has: [{ type: 'header', key: 'authorization' }],
     },

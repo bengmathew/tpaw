@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { assert } from '@tpaw/common'
 import _ from 'lodash'
 import { zeroOneInterpolate } from './ZeroOneInterpolate'

@@ -12,8 +12,8 @@ import { PlanParams27 } from '@tpaw/common/dist/Params/PlanParams/Old/PlanParams
 import jsonpatch from 'fast-json-patch'
 import _ from 'lodash'
 import { DateTime } from 'luxon'
+import { randomUUID } from 'node:crypto'
 import { env } from 'process'
-import * as uuid from 'uuid'
 import { Clients } from '../../../../Clients.js'
 import { cliDevUserPlan } from './CLIDevUserPlan.js'
 
@@ -52,7 +52,7 @@ cliDevUserPlan
         typeof _applyChange
       >['historyItem'][] = [
         {
-          planParamsChangeId: uuid.v4(),
+          planParamsChangeId: randomUUID(),
           timestamp: new Date(initTimestamp),
           reverseDiff: [],
           change: { type: 'startCopiedFromBeforeHistory', value: null },
@@ -80,7 +80,7 @@ cliDevUserPlan
         data: {
           planWithHistory: {
             create: {
-              planId: uuid.v4(),
+              planId: randomUUID(),
               isMain: false,
               label,
               slug: getSlug(
@@ -116,13 +116,13 @@ const _applyChange = (
   clone.results = { displayedAssetAllocation: { stocks: 0.5 } }
 
   const reverseDiff = jsonpatch.compare(clone, params)
-  const change: PlanParamsChangeActionCurrent = {
+  const change = {
     type: 'setCurrentPortfolioBalance',
     value,
   } as PlanParamsChangeActionCurrent
   return {
     historyItem: {
-      planParamsChangeId: uuid.v4(),
+      planParamsChangeId: randomUUID(),
       timestamp: new Date(timestamp),
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
       reverseDiff: reverseDiff as any,

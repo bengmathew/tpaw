@@ -1,5 +1,5 @@
 import 'source-map-support/register.js'
-import chalk from 'chalk'
+import { styleText } from 'node:util'
 import { cli } from './CLI/CLI.js'
 import './CLI/CLIMisc/CLIMisc.js'
 import './CLI/CLIDB/CLIDB.js'
@@ -26,7 +26,7 @@ import './gql/serve.js'
 async function main() {
   try {
     await cli.parseAsync()
-    console.log(chalk.green('DONE'))
+    console.log(styleText('green', 'DONE'))
   } catch (e) {
     console.error(e)
 

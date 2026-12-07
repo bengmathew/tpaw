@@ -1,10 +1,10 @@
 import { block, linearFnFomPoints } from '@tpaw/common'
-import { localPoint } from '@visx/event'
 import { gsap } from 'gsap'
 import _ from 'lodash'
 import { Padding, Rect, Size, XY, rectExt } from '../../../Utils/Geometry'
 import { interpolate } from '../../../Utils/Interpolate'
 import { SimpleRange } from'@tpaw/common'
+import { toLocalPoint } from '../../../Utils/ToLocalPoint'
 import { Transition, transitionTransform } from '../../../Utils/Transition'
 import { assert, fGet } from '../../../Utils/Utils'
 import {
@@ -295,7 +295,7 @@ export class Chart<Params> {
   ) {
     const { stateTransition } = this._getContext()
 
-    const positionFromEvent = fGet(localPoint(this._canvas, e))
+    const positionFromEvent = fGet(toLocalPoint(this._canvas, e))
     // Hover
     const resetVisualPosition = block(() => {
       const target = isInside ? 1 : 0

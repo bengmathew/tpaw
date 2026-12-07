@@ -1,7 +1,6 @@
 /**
- * @generated SignedSource<<e74ce8925741d683704d5c8dcc7ee1e7>>
+ * @generated SignedSource<<cbe269fe486252b187f1a9ce369ffa0a>>
  * @lightSyntaxTransform
- * @nogrep
  */
 
 /* tslint:disable */
@@ -34,7 +33,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "RelayTestQuery",
-    "selections": (v0/*: any*/),
+    "selections": (v0/*:: as any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -43,7 +42,7 @@ return {
     "argumentDefinitions": [],
     "kind": "Operation",
     "name": "RelayTestQuery",
-    "selections": (v0/*: any*/)
+    "selections": (v0/*:: as any*/)
   },
   "params": {
     "cacheID": "601487fd90209ec485811c9dce07429a",

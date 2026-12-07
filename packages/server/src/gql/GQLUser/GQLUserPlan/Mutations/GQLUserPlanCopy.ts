@@ -1,6 +1,6 @@
 import { API, fGet, getSlug } from '@tpaw/common'
 import { assert } from 'console'
-import * as uuid from 'uuid'
+import { randomUUID } from 'node:crypto'
 import { serialTransaction } from '../../../../Utils/PrismaTransaction.js'
 import { PothosPlanAndUserResult } from '../../../GQLCommon/GQLPlanAndUserResult.js'
 import { builder } from '../../../builder.js'
@@ -24,7 +24,7 @@ builder.mutationField('userPlanCopy', (t) =>
       const { userId, planId, label, cutAfterId } =
         API.UserPlanCopy.check(input).force()
 
-      const newPlanId = uuid.v4()
+      const newPlanId = randomUUID()
       await serialTransaction(
         async (tx) => {
           const currPlans = await tx.planWithHistory.findMany({

@@ -1,6 +1,5 @@
 import { ApolloServer, ApolloServerPlugin } from '@apollo/server'
-import { expressMiddleware } from '@apollo/server/express4'
-import { Prisma } from '@prisma/client'
+import { expressMiddleware } from '@as-integrations/express5'
 import * as Sentry from '@sentry/node'
 import {
   API,
@@ -11,21 +10,20 @@ import {
   getFullDatedDefaultPlanParams,
   getSlug,
 } from '@tpaw/common'
-import bodyParser from 'body-parser'
-import chalk from 'chalk'
 import compression from 'compression'
 import cors from 'cors'
 import express from 'express'
-import asyncHandler from 'express-async-handler'
 import { writeFileSync } from 'fs'
 import { lexicographicSortSchema, printSchema } from 'graphql'
 import { DateTime } from 'luxon'
 import morgan from 'morgan'
+import { randomUUID } from 'node:crypto'
+import { styleText } from 'node:util'
 import path from 'path'
-import * as uuid from 'uuid'
 import { cli } from '../CLI/CLI.js'
 import { Clients } from '../Clients.js'
 import { Config } from '../Config.js'
+import { Prisma } from '../generated/prisma/client.js'
 import { serialTransaction } from '../Utils/PrismaTransaction.js'
 import { Context } from './Context.js'
 import { patchPlanParams } from './GQLUser/GQLUserPlan/PatchPlanParams.js'
@@ -74,23 +72,17 @@ async function _impl() {
   server.get('/crash', () => {
     throw new Error('crash')
   })
-  server.get(
-    '/test',
-    asyncHandler(async (req, res) => {
-      res.send('tested')
-    }),
-  )
-  server.get(
-    '/test-db',
-    asyncHandler(async (req, res) => {
-      await Clients.prisma.user.findMany({ take: 1 })
-      res.send('db test passed')
-    }),
-  )
+  server.get('/test', async (req, res) => {
+    res.send('tested')
+  })
+  server.get('/test-db', async (req, res) => {
+    await Clients.prisma.user.findMany({ take: 1 })
+    res.send('db test passed')
+  })
 
   // server.post(
   //   '/rpc/v1',
-  //   bodyParser.json({ limit: '10mb' }), // 2kb per planParam allows 5k planParams
+  //   express.json({ limit: '10mb' }), // 2kb per planParam allows 5k planParams
   //   rpcHandler,
   // )
 
@@ -130,7 +122,7 @@ async function _impl() {
         next()
       }
     },
-    bodyParser.json({ limit: '10mb' }), // 2kb per planParam allows 5k planParams.
+    express.json({ limit: '10mb' }), // 2kb per planParam allows 5k planParams.
     expressMiddleware<Context>(apollo, {
       context: async ({ req }) => {
         try {
@@ -160,7 +152,7 @@ async function _impl() {
               id: userId,
               planWithHistory: {
                 create: {
-                  planId: uuid.v4(),
+                  planId: randomUUID(),
                   isMain: true,
                   label,
                   slug: getSlug(label, []),
@@ -172,7 +164,7 @@ async function _impl() {
                   paramsChangeHistory: {
                     create: patchPlanParams.generate({ type: 'forCreate' }, [
                       {
-                        id: uuid.v4(),
+                        id: randomUUID(),
                         params: planParams,
                         change: { type: 'start', value: null },
                       },
@@ -217,7 +209,6 @@ async function _impl() {
     }),
   )
 
-  Sentry.setupExpressErrorHandler(server, { shouldHandleError: () => true })
   server.listen(Config.port)
 }
 
@@ -253,7 +244,8 @@ const loggingPlugin: ApolloServerPlugin = {
           )
         } else {
           console.log(
-            chalk.dim(
+            styleText(
+              'dim',
               `    ${statusStr.padStart(5)} - ${durationStr.padStart(
                 8,
               )} - ${timeStr} - ${requestContext.operationName ?? '-'}`,
@@ -296,11 +288,11 @@ const sentryPlugin: ApolloServerPlugin = {
             scope.setExtra('sessionId', sessionId)
             scope.setExtra('query', ctx.request.query)
             scope.setExtra('variables', ctx.request.variables)
-            if ('path' in err) {
+            if (err.path) {
               // We can also add the path as breadcrumb
               scope.addBreadcrumb({
                 category: 'query-path',
-                message: (err.path as string[]).join(' > '),
+                message: err.path.join(' > '),
                 level: 'debug',
               })
             }

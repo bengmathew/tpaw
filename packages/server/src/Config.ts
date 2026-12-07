@@ -1,8 +1,20 @@
 import { block, getAppPaths } from '@tpaw/common'
-import dotenv from 'dotenv'
+import { loadEnvFile } from 'node:process'
 import { fGet } from './Utils/Utils.js'
 
-dotenv.config()
+// Production supplies environment variables without a .env file.
+try {
+  loadEnvFile()
+} catch (error) {
+  if (
+    !(error instanceof Error) ||
+    !('code' in error) ||
+    error.code !== 'ENOENT'
+  ) {
+    throw error
+  }
+}
+
 export const Config = {
   port: fGet(process.env['PORT']),
   status: {

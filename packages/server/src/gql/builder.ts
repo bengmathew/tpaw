@@ -1,6 +1,9 @@
 import SchemaBuilder from '@pothos/core'
 import PrismaPlugin from '@pothos/plugin-prisma'
-import type PrismaTypes from '@pothos/plugin-prisma/generated'
+import {
+  type default as PrismaTypes,
+  getDatamodel,
+} from '@pothos/plugin-prisma/generated'
 import ScopeAuthPlugin from '@pothos/plugin-scope-auth'
 import { Clients } from '../Clients.js'
 // import { NotFoundError } from '../impl/Common/NotFoundError.js'
@@ -12,6 +15,7 @@ import { PlanParamsChangePatched } from './GQLUser/GQLUserPlan/PatchPlanParams.j
 
 export const builder = new SchemaBuilder<{
   Context: Context
+  DefaultFieldNullability: false
   DefaultInputFieldRequiredness: true
   Objects: {
     Success: Success
@@ -26,14 +30,18 @@ export const builder = new SchemaBuilder<{
     admin: boolean
   }
 }>({
+  defaultFieldNullability: false,
   defaultInputFieldRequiredness: true,
   plugins: [ScopeAuthPlugin, PrismaPlugin],
-  authScopes: (context) => ({
-    user: context.user !== null,
-    admin: false,
-  }),
+  scopeAuth: {
+    authScopes: (context) => ({
+      user: context.user !== null,
+      admin: false,
+    }),
+  },
   prisma: {
     client: Clients.prisma,
+    dmmf: getDatamodel(),
     filterConnectionTotalCount: true,
   },
 })

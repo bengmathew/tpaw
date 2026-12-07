@@ -49,9 +49,8 @@ export const fetchGQL =
         case 'clientNeedsUpdate':
           throw new AppError('clientNeedsUpdate')
       }
-      throw new AppError('networkError')
+      throw new AppError('serverError')
     }
-
 
     if (response.headers.get('x-app-new-client-version') === 'true') {
       toast(
@@ -65,7 +64,6 @@ export const fetchGQL =
     }
 
     const json = await response.json()
-    console.log('json', json)
     if (json.errors) throw new AppError('serverError')
     return json
   }

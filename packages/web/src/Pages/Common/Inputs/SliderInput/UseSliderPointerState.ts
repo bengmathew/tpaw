@@ -1,5 +1,5 @@
-import { localPoint } from '@visx/event'
 import React, { useState } from 'react'
+import { toLocalPoint } from '../../../../Utils/ToLocalPoint'
 import { fGet } from '../../../../Utils/Utils'
 import { SliderSizing } from './UseSliderSizing'
 
@@ -18,7 +18,7 @@ export function useSliderPointerState(
   const [drag, setDrag] = useState<SliderPointerState['drag']>(null)
   const [focus, setFocus] = useState(false)
 
-  const stop = (e: React.PointerEvent) => {
+  const stop = (e: React.PointerEvent<SVGSVGElement>) => {
     e.preventDefault()
     e.stopPropagation()
     if (!drag) return
@@ -29,25 +29,25 @@ export function useSliderPointerState(
     return true
   }
 
-  const pointerEventToIndex = (e: React.PointerEvent) =>
-    Math.round(pixelXToDataX(fGet(localPoint(e)).x))
+  const pointerEventToIndex = (e: React.PointerEvent<SVGSVGElement>) =>
+    Math.round(pixelXToDataX(fGet(toLocalPoint(e.currentTarget, e)).x))
 
   return {
     pointerState: { drag, focus },
     propsForPointerHTMLElement: {
-      onPointerDown(e: React.PointerEvent) {
+      onPointerDown(e: React.PointerEvent<SVGSVGElement>) {
         if (drag) return
         ;(e.target as Element).setPointerCapture(e.pointerId)
         setDrag({ pointerId: e.pointerId, index: pointerEventToIndex(e) })
       },
 
-      onPointerMove(e: React.PointerEvent) {
+      onPointerMove(e: React.PointerEvent<SVGSVGElement>) {
         if (!drag) return
         if (drag.pointerId !== e.pointerId) return
         setDrag({ pointerId: e.pointerId, index: pointerEventToIndex(e) })
       },
 
-      onPointerUp(e: React.PointerEvent) {
+      onPointerUp(e: React.PointerEvent<SVGSVGElement>) {
         if (stop(e)) onChange(pointerEventToIndex(e))
       },
       onPointerCancel: stop,

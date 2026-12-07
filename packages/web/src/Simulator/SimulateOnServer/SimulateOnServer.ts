@@ -1,6 +1,6 @@
 import { assert, block, noCase } from '@tpaw/common'
 import _ from 'lodash'
-import pako from 'pako'
+import * as pako from 'pako'
 import { AppError } from '../../Pages/App/AppError'
 import { Config } from '../../Pages/Config'
 import { PlanParamsNormalized } from '@tpaw/common'
@@ -70,7 +70,7 @@ export const simulateOnServer = async (
     ),
   }
   const argsEncoded = WireSimulationArgs.encode(wireArgs).finish()
-  const argsCompressed = pako.deflate(argsEncoded).buffer as ArrayBuffer
+  const argsCompressed = pako.deflate(argsEncoded)
 
   const authHeaders = _.compact([Config.client.debug.authHeader])
   type FetchResult =

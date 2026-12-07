@@ -253,7 +253,7 @@ export namespace RPC {
   const _getMainArgs = <T extends keyof _Validators>(str: T) =>
     z.object({
       method: z.literal(str),
-      args: _validators[str].args as _Validators[T]['args'],
+      args: _validators[str].args,
     })
 
   export const mainArgs = z.discriminatedUnion('method', [

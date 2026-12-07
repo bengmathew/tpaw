@@ -1,7 +1,10 @@
 import { API } from '@tpaw/common'
-import cryptoRandomString from 'crypto-random-string'
+import { randomInt } from 'node:crypto'
 import { Clients } from '../../Clients.js'
 import { builder } from '../builder.js'
+
+const linkIdCharacters =
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
 
 const Input = builder.inputType('CreateLinkBasedPlanInput', {
   fields: (t) => ({ params: t.string() }),
@@ -16,7 +19,9 @@ builder.mutationField('createLinkBasedPlan', (t) =>
       return await Clients.prisma.linkBasedPlan.create({
         ...query,
         data: {
-          id: cryptoRandomString({ length: 32, type: 'alphanumeric' }),
+          id: Array.from({ length: 32 }, () =>
+            linkIdCharacters.charAt(randomInt(linkIdCharacters.length)),
+          ).join(''),
           createdAt: new Date(),
           params: params,
         },

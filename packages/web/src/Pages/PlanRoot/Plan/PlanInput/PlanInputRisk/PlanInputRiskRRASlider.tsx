@@ -81,7 +81,7 @@ export const PlanInputRiskRRASlider = React.memo(
             {...sizing.svgProps}
             {...propsForPointerHTMLElement}
           >
-            {/* This was needed to make localPoint() work correctly. */}
+            {/* Provides a pointer hit target across the full slider. */}
             <rect {...viewBox} className=" fill-current opacity-0" />
 
             <PlanInputRiskRRASliderBlocks

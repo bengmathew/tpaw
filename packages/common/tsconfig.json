@@ -25,6 +25,7 @@
 
     // Input controls.
     "rootDir": "./src",
+    "types": ["jest"],
 
     "lib": ["es2019", "DOM", "ESNext"],
     "esModuleInterop": true
