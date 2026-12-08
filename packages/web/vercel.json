@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd ../.. && npm ci --workspace=@tpaw/common --workspace=@tpaw/web",
+  "buildCommand": "cd ../.. && npm run build:web"
+}

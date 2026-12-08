@@ -12,13 +12,6 @@ const nextConfig = {
       language: 'typescript',
     },
   },
-  turbopack: {
-    // Include the locally linked @tpaw/common package in development.
-    root:
-      process.env.NODE_ENV === 'development'
-        ? path.resolve(__dirname, '..')
-        : undefined,
-  },
   async rewrites() {
     return [
       // Proxy for Firebase auth redirects.

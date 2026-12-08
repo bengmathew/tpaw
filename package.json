@@ -1,0 +1,26 @@
+{
+  "name": "tpaw",
+  "private": true,
+  "workspaces": [
+    "packages/common",
+    "packages/web",
+    "packages/server"
+  ],
+  "scripts": {
+    "build:common": "npm run build --workspace=@tpaw/common",
+    "build:web": "npm run build:common && npm run build --workspace=@tpaw/web",
+    "build:server": "npm run build:common && npm run build --workspace=@tpaw/server",
+    "gcp-build": "npm run build:server",
+    "start": "npm start --workspace=@tpaw/server"
+  },
+  "allowScripts": {
+    "@apollo/protobufjs": true,
+    "@firebase/util": true,
+    "@parcel/watcher": true,
+    "@prisma/engines": true,
+    "contentful": true,
+    "prisma": true,
+    "protobufjs": true,
+    "unrs-resolver": true
+  }
+}

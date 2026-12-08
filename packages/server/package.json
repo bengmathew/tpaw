@@ -71,12 +71,5 @@
     "tsc-watch": "^7.2.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-native": "npm:typescript@^7.0.2"
-  },
-  "allowScripts": {
-    "prisma@7.10.1": true,
-    "@prisma/engines@7.10.1": true,
-    "@apollo/protobufjs": true,
-    "protobufjs": true,
-    "@firebase/util": true
   }
 }
