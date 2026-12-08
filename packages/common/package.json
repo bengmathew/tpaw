@@ -5,7 +5,7 @@
   "main": "dist/main.js",
   "types": "dist/main.d.ts",
   "scripts": {
-    "build": "node ./node_modules/typescript-native/bin/tsc",
+    "build": "tsc",
     "clean": "rm -rf ./dist && rm tsconfig.tsbuildinfo",
     "test": "jest",
     "test:watch": "jest --watch"
