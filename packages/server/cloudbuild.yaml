@@ -1,0 +1,62 @@
+steps:
+  - name: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+    id: Deploy from source
+    entrypoint: bash
+    env:
+      - 'DEPLOY_PROJECT=$PROJECT_ID'
+      - 'DEPLOY_BUILD_ID=$BUILD_ID'
+      - 'PROMOTE=${_PROMOTE}'
+      - 'DOWN_FOR_MAINTENANCE=${_DOWN_FOR_MAINTENANCE}'
+      - 'DOWN_FOR_UPDATE=${_DOWN_FOR_UPDATE}'
+    args:
+      - -ceu
+      - |
+        case "$$PROMOTE" in
+          true|false) ;;
+          *) printf '_PROMOTE must be true or false.\n' >&2; exit 1 ;;
+        esac
+
+        runtime_args=()
+        for variable in DOWN_FOR_MAINTENANCE DOWN_FOR_UPDATE; do
+          value="$${!variable}"
+          case "$$value" in
+            true|false) runtime_args+=("--update-env-vars=$$variable=$$value") ;;
+            '') ;;
+            *) printf '_%s must be true, false, or empty.\n' "$$variable" >&2; exit 1 ;;
+          esac
+        done
+
+        source_dir=$$(mktemp -d)
+        trap 'rm -rf -- "$$source_dir"' EXIT
+        mkdir "$$source_dir/packages"
+        cp package.json package-lock.json "$$source_dir/"
+        cp -R packages/common packages/server "$$source_dir/packages/"
+
+        revision_suffix="source-$$DEPLOY_BUILD_ID"
+        gcloud run deploy apiserver \
+          --project="$$DEPLOY_PROJECT" \
+          --region=us-central1 \
+          --source="$$source_dir" \
+          --base-image=nodejs26 \
+          --automatic-updates \
+          --revision-suffix="$$revision_suffix" \
+          --no-traffic \
+          --tag=source-preview \
+          --quiet \
+          "$${runtime_args[@]}"
+
+        if [[ $$PROMOTE == true ]]; then
+          gcloud run services update-traffic apiserver \
+            --project="$$DEPLOY_PROJECT" \
+            --region=us-central1 \
+            --to-revisions="apiserver-$$revision_suffix=100" \
+            --quiet
+        fi
+
+substitutions:
+  _PROMOTE: 'false'
+  _DOWN_FOR_MAINTENANCE: ''
+  _DOWN_FOR_UPDATE: ''
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1600s
