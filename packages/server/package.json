@@ -11,7 +11,7 @@
     "dev-link": "npm link @tpaw/common",
     "prisma:generate": "prisma generate",
     "prebuild": "npm run prisma:generate",
-    "build": "node ./node_modules/typescript-native/bin/tsc",
+    "build": "tsc",
     "test:gql": "npm run build && node --test test/gql.test.mjs",
     "test:transactions": "npm run build && node --test test/prisma-transaction.test.mjs",
     "test:prisma": "npm run build && node --test test/prisma-*.test.mjs",
