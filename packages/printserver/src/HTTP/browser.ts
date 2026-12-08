@@ -2,7 +2,7 @@ import puppeteer from 'puppeteer'
 
 // ---- GLOBAL BROWSER INSTANCE ----
 export const browser = await puppeteer.launch({
-  headless: 'new',
+  headless: true,
   args: ['--no-sandbox', '--no-zygote'],
 })
 

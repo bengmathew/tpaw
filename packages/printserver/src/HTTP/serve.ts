@@ -1,8 +1,6 @@
-import Sentry from '@sentry/node'
-import bodyParser from 'body-parser'
 import express from 'express'
 import {
-  JSONGuard,
+  type JSONGuard,
   chain,
   gte,
   integer,
@@ -12,13 +10,11 @@ import {
   string,
 } from 'json-guard'
 import morgan from 'morgan'
+import type { Page } from 'puppeteer'
 import { setTimeout } from 'timers/promises'
 import { cli } from '../CLI/CLI.js'
 import { Config } from '../Config.js'
 import { assert, block } from '../Utils/Utils.js'
-// import { getPageLoadStatus, pagePool } from './PagePool.js'
-import asyncHandler from 'express-async-handler'
-import { Page } from 'puppeteer'
 import { browser } from './browser.js'
 
 cli.command('serve').action(async () => await _impl())
@@ -26,21 +22,6 @@ const TIMEOUT = 60 * 1000
 
 async function _impl() {
   const server = express()
-
-  Sentry.init({
-    dsn: Config.sentry.dsn,
-    integrations: [
-      new Sentry.Integrations.Http({ tracing: true }),
-      new Sentry.Integrations.Express({ app: server }),
-    ],
-    tracesSampleRate: 0.01,
-  })
-
-  // RequestHandler creates a separate execution context, so that all
-  // transactions/spans/breadcrumbs are isolated across requests
-  server.use(Sentry.Handlers.requestHandler())
-  // TracingHandler creates a trace for every incoming request
-  server.use(Sentry.Handlers.tracingHandler())
 
   if (!Config.isProduction) server.use(morgan('tiny'))
 
@@ -56,65 +37,53 @@ async function _impl() {
   })
 
   server.get('/time', (req, res) => res.send(`${Date.now()}`))
-  server.get(
-    '/health',
-    asyncHandler(async (req, res) => {
-      const args: Args = {
-        url: Config.test.url.toString(),
-        auth: Config.test.auth,
-        viewportWidth: 1500,
-        viewportHeight: 1000,
-        devicePixelRatio: 4,
-      }
-      await _generatePDF(args)
-      res.send('healthy')
-    }),
-  )
+  server.get('/health', async (req, res) => {
+    const args: Args = {
+      url: Config.test.url.toString(),
+      auth: Config.test.auth,
+      viewportWidth: 1500,
+      viewportHeight: 1000,
+      devicePixelRatio: 4,
+    }
+    await _generatePDF(args)
+    res.send('healthy')
+  })
 
-  server.get(
-    '/test',
-    asyncHandler(async (req, res) => {
-      const args: Args = {
-        url: Config.test.url.toString(),
-        auth: Config.test.auth,
-        viewportWidth: 1500,
-        viewportHeight: 1000,
-        devicePixelRatio: 4,
-      }
-      const pdfBuffer = await _generatePDF(args)
-      res.set('Content-Type', 'application/pdf')
-      res.set('Content-Length', `${pdfBuffer.length}`)
-      res.end(pdfBuffer)
-    }),
-  )
+  server.get('/test', async (req, res) => {
+    const args: Args = {
+      url: Config.test.url.toString(),
+      auth: Config.test.auth,
+      viewportWidth: 1500,
+      viewportHeight: 1000,
+      devicePixelRatio: 4,
+    }
+    const pdfBytes = await _generatePDF(args)
+    res.set('Content-Type', 'application/pdf')
+    res.set('Content-Length', `${pdfBytes.length}`)
+    res.end(pdfBytes)
+  })
   server.get('/crash', () => {
     throw new Error('crash')
   })
 
-  server.post(
-    '/print',
-    bodyParser.json(),
-    // Note, you won't need async handler in express 5.
-    asyncHandler(async (req, res) => {
-      if (
-        !(req.header('Authorization') ?? '')
-          .split(',')
-          .some((x) => x.trim() === `Bearer ${Config.interServerToken}`)
-      ) {
-        res.status(403).send('Forbidden')
-        return
-      }
+  server.post('/print', express.json(), async (req, res) => {
+    if (
+      !(req.header('Authorization') ?? '')
+        .split(',')
+        .some((x) => x.trim() === `Bearer ${Config.interServerToken}`)
+    ) {
+      res.status(403).send('Forbidden')
+      return
+    }
 
-      const args = argsGuard(req.body).force()
-      const pdfBuffer = await _generatePDF(args)
-      res.set('Content-Type', 'application/pdf')
-      res.set('Content-Length', `${pdfBuffer.length}`)
-      res.end(pdfBuffer)
-    }),
-  )
+    const body: unknown = req.body
+    const args = argsGuard(body).force()
+    const pdfBytes = await _generatePDF(args)
+    res.set('Content-Type', 'application/pdf')
+    res.set('Content-Length', `${pdfBytes.length}`)
+    res.end(pdfBytes)
+  })
 
-  // This should come after all routes.
-  server.use(Sentry.Handlers.errorHandler({ shouldHandleError: () => true }))
   server.listen(Config.port)
 }
 type Args = {
@@ -169,9 +138,7 @@ const _pdfFromPage = async (page: Page, args: Args) => {
     console.log('PAGE LOG:', msg.text())
   })
   page.on('pageerror', (error) => {
-    console.log('ERROR:')
-    console.log(error.message)
-    console.log(error.stack)
+    console.log('ERROR:', error)
   })
 
   // ---- Authenticate ----
@@ -217,7 +184,7 @@ const _pdfFromPage = async (page: Page, args: Args) => {
   start = Date.now()
 
   // ---- Generate PDF ----
-  const pdfBuffer = await page.pdf({
+  const pdfBytes = await page.pdf({
     timeout: TIMEOUT,
     preferCSSPageSize: true,
     printBackground: true,
@@ -228,5 +195,5 @@ const _pdfFromPage = async (page: Page, args: Args) => {
     'window.__APP_ERROR__ || !window.__APP_READY_TO_PRINT__',
   )
   if (isError) throw new Error('Trying to generate PDF on error page.')
-  return pdfBuffer
+  return pdfBytes
 }

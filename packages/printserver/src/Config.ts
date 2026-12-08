@@ -1,7 +1,7 @@
 import dotenv from 'dotenv'
 import { fGet } from './Utils/Utils.js'
 
-dotenv.config()
+dotenv.config({ quiet: true })
 export const Config = {
   port: fGet(process.env['PORT']),
   isProduction: process.env['NODE_ENV'] === 'production',

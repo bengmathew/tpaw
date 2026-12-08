@@ -7,7 +7,7 @@
   "scripts": {
     "clean": "rimraf dist && rimraf tsconfig.tsbuildinfo",
     "build": "tsc",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\"",
     "start:dev": "tsc-watch --noClear --onSuccess \"node . serve\"",
     "start": "node . serve",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix"
@@ -15,32 +15,31 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@sentry/node": "^7.92.0",
-    "@sentry/tracing": "^7.86.0",
-    "chalk": "^5.3.0",
-    "commander": "^11.1.0",
-    "dotenv": "^16.3.1",
-    "express": "^4.18.2",
-    "express-async-handler": "^1.2.0",
+    "@sentry/node": "^11.24.0",
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "json-guard": "^1.0.1",
-    "lodash": "^4.17.21",
-    "morgan": "^1.10.0",
-    "puppeteer": "^21.6.0",
-    "source-map-support": "^0.5.21",
-    "tsc-watch": "^6.0.4",
-    "uuid": "^9.0.1"
+    "morgan": "^1.12.1",
+    "puppeteer": "^26.0.0",
+    "source-map-support": "^0.5.21"
   },
   "devDependencies": {
-    "@types/express": "^4.17.21",
-    "@types/lodash": "^4.14.202",
-    "@types/morgan": "^1.9.9",
-    "@types/node": "^20.10.4",
-    "@types/uuid": "^9.0.7",
-    "@typescript-eslint/eslint-plugin": "^6.2.0",
-    "@typescript-eslint/parser": "^6.2.0",
-    "eslint": "^8.0.1",
-    "eslint-plugin-promise": "^6.1.1",
-    "rimraf": "^5.0.5",
-    "typescript": "^5.3.3"
+    "@types/express": "^5.0.6",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-promise": "^7.3.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "rimraf": "^6.1.4",
+    "tsc-watch": "^7.2.1",
+    "typescript": "^6.0.3"
+  },
+  "allowScripts": {
+    "puppeteer": true
   }
 }

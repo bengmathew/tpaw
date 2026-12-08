@@ -16,7 +16,7 @@
     // Output controls.
     "outDir": "./dist",
     "target": "es2018",
-    "module": "ES2022", 
+    "module": "NodeNext",
     "sourceMap": true,
     "inlineSources": true, // otherwise sourcemaps will refer to the original ts sources, which will have to be served for resolution to work.
     "declaration": true, // output declaration files (.d.ts)
@@ -24,10 +24,9 @@
     
     // Input controls.
     "rootDir": "./src",
-    "moduleResolution": "node",
-
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
     "lib": ["es2018"],
-
 
     "skipLibCheck": true,
     "esModuleInterop": true

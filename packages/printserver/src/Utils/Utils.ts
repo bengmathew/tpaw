@@ -17,7 +17,7 @@ export function assertFalse(): never {
 
 export function fGet<T>(x: T | null | undefined): T {
   assert(x !== null && x !== undefined)
-  return x as T
+  return x
 }
 
 export function noCase(x: never): never {
