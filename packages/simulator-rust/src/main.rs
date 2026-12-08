@@ -67,10 +67,7 @@ fn main() {
     dotenv().ok();
     let _guard = sentry::init((
         CONFIG.sentry_dsn.as_str(),
-        sentry::ClientOptions {
-            release: sentry::release_name!(),
-            ..Default::default()
-        },
+        sentry::ClientOptions::new().maybe_release(sentry::release_name!()),
     ));
 
     // Sentry does not like #[tokio::main]: https://docs.sentry.io/platforms/rust/#async-main-function

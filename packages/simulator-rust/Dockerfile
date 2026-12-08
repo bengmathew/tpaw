@@ -4,7 +4,7 @@
 # DOCKER BUILD SHOULD BE RUN FROM THE PARENT DIRECTORY!
 # docker build -f simulator-rust/Dockerfile -t simulator .
 # -----------------------------------------------------
-FROM nvidia/cuda:12.9.1-cudnn-devel-ubuntu24.04
+FROM nvidia/cuda:12.9.2-cudnn-devel-ubuntu24.04
 USER root
 WORKDIR /root
 

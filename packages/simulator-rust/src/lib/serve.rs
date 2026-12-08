@@ -51,7 +51,7 @@ pub async fn serve() {
             }),
         )
         .route(
-            "/:version/simulate",
+            "/{version}/simulate",
             routing::post(
                 move |Path(version_str): Path<String>, request_body: Bytes| {
                     handle_simulate(downloaded_data1, version_str, request_body)
@@ -86,8 +86,9 @@ pub async fn serve() {
         .layer(CompressionLayer::new())
         .layer(RequestDecompressionLayer::new())
         .layer(TraceLayer::new_for_http())
-        .layer(sentry_tower::NewSentryLayer::<Request>::new_from_top())
-        .layer(sentry_tower::SentryHttpLayer::with_transaction());
+        .layer(sentry_tower::SentryHttpLayer::new().enable_transaction())
+        // Axum runs the last layer first, so bind the request hub before adding HTTP context.
+        .layer(sentry_tower::NewSentryLayer::<Request>::new_from_top());
 
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", CONFIG.port))
         .await
