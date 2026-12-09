@@ -1,0 +1,5 @@
+**/.env
+**/.env.*
+simulator-rust/config/
+simulator-rust/target/
+simulator-cuda/buildrelease/

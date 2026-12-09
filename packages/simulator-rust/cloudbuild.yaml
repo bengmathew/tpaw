@@ -1,37 +1,24 @@
 steps:
-  # ---- DOCKER BUILD ----
   - name: gcr.io/cloud-builders/docker
+    env:
+      - DOCKER_BUILDKIT=1
     args:
-      [
-        'build',
-        '-t',
-        'simulator',
-        '-f',
-        'packages/simulator-rust/Dockerfile',
-        'packages',
-      ]
-  
+      - build
+      - --tag
+      - '${_SIMULATOR_IMAGE}'
+      - --file
+      - packages/simulator-rust/Dockerfile
+      - packages
 
-  # # ---- DEPLOY ----
-  # - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-  #   entrypoint: gcloud
-  #   args:
-  #     [
-  #       'run',
-  #       'deploy',
-  #       'apiserver',
-  #       '--image',
-  #       '$_TAG',
-  #       '--region',
-  #       'us-central1',
-  #       '--update-env-vars',
-  #       'DOWN_FOR_MAINTENANCE=$_DOWN_FOR_MAINTENANCE',
-  #       '--update-env-vars',
-  #       'DOWN_FOR_UPDATE=$_DOWN_FOR_UPDATE',
-  #     ]
+images:
+  - '${_SIMULATOR_IMAGE}'
+
+substitutions:
+  _ARTIFACT_REGISTRY_LOCATION: us-central1
+  _ARTIFACT_REGISTRY_REPOSITORY: simulator-docker
+  _SIMULATOR_IMAGE: '${_ARTIFACT_REGISTRY_LOCATION}-docker.pkg.dev/${PROJECT_ID}/${_ARTIFACT_REGISTRY_REPOSITORY}/simulator:${COMMIT_SHA:-build}-${BUILD_ID}'
+
+options:
+  dynamicSubstitutions: true
 
 timeout: 1600s
-availableSecrets:
-  secretManager:
-    - versionName: 'projects/${PROJECT_ID}/secrets/TPAW_NPM_AUTH_TOKEN/versions/latest'
-      env: TPAW_NPM_AUTH_TOKEN
