@@ -4,6 +4,7 @@ steps:
       - DOCKER_BUILDKIT=1
     args:
       - build
+      - --pull
       - --tag
       - '${_SIMULATOR_IMAGE}'
       - --file
@@ -20,5 +21,6 @@ substitutions:
 
 options:
   dynamicSubstitutions: true
+  machineType: E2_HIGHCPU_8
 
 timeout: 1600s
