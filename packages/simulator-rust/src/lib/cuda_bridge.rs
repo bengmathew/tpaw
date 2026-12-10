@@ -645,6 +645,9 @@ unsafe extern "C" {
     ) -> ResultCudaNotArrays;
 }
 unsafe extern "C" {
+    pub fn cuda_test();
+}
+unsafe extern "C" {
     pub fn cuda_get_empirical_annual_non_log_mean(
         seed: u64,
         num_runs: u32,

@@ -1,4 +1,5 @@
 use crate::config::CONFIG;
+use crate::cuda_bridge::cuda_test;
 use crate::estimate_portfolio_balance::estimate_portfolio_balance;
 use crate::estimate_portfolio_balance::portfolio_balance_estimation_args::PortfolioBalanceEstimationArgs;
 use crate::market_data::downloaded_market_data::{
@@ -44,6 +45,7 @@ pub async fn serve() {
             "/",
             routing::get(|| async { format!("I am v{} root!", VERSION) }),
         )
+        .route("/test", routing::get(handle_cuda_test))
         .route(
             "/update_daily_market_data_series",
             routing::post(move |request: Request<Body>| {
@@ -95,6 +97,21 @@ pub async fn serve() {
         .unwrap();
     println!("Server starting on port {}", CONFIG.port);
     axum::serve(listener, app).await.unwrap();
+}
+
+async fn handle_cuda_test() -> StatusCode {
+    match tokio::task::spawn_blocking(|| {
+        // SAFETY: The CUDA test uses built-in inputs and takes no arguments.
+        unsafe { cuda_test() }
+    })
+    .await
+    {
+        Ok(()) => StatusCode::OK,
+        Err(error) => {
+            tracing::error!(%error, "CUDA health check task failed");
+            StatusCode::SERVICE_UNAVAILABLE
+        }
+    }
 }
 
 async fn handle_update_daily_market_data_series(

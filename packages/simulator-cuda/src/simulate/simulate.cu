@@ -308,25 +308,28 @@ get_test_params(const uint32_t num_runs,
   return std::make_tuple(plan_params, std::move(plan_params_vectors));
 }
 
-TEST_CASE("simulate") {
-
+static void
+run_test_simulation(const PlanParamsCuda::Advanced::Strategy strategy) {
   const uint32_t num_runs = 1000;
   const uint32_t num_months = 120 * 12;
 
-  const std::vector<PlanParamsCuda::Advanced::Strategy> strategies = {
-      PlanParamsCuda::Advanced::Strategy_TPAW,
-      PlanParamsCuda::Advanced::Strategy_SPAW,
-      PlanParamsCuda::Advanced::Strategy_SWR};
+  auto [plan_params, plan_params_vectors] =
+      get_test_params(num_runs, num_months, 2000, strategy);
+  auto [out, out_raii] = get_result_cuda_for_testing(
+      plan_params_vectors.percentiles.size(), num_months);
 
-  for (const auto strategy : strategies) {
-    auto [plan_params, plan_params_vectors] =
-        get_test_params(num_runs, num_months, 2000, strategy);
-    auto [out, out_raii] = get_result_cuda_for_testing(
-        plan_params_vectors.percentiles.size(), num_months);
+  simulate::simulate(
+      num_months, 100000.0, plan_params, plan_params_vectors, out);
+}
 
-    simulate::simulate(
-        num_months, 100000.0, plan_params, plan_params_vectors, out);
-  }
+void simulate::simulate_test() {
+  run_test_simulation(PlanParamsCuda::Advanced::Strategy_TPAW);
+}
+
+TEST_CASE("simulate") {
+  simulate::simulate_test();
+  run_test_simulation(PlanParamsCuda::Advanced::Strategy_SPAW);
+  run_test_simulation(PlanParamsCuda::Advanced::Strategy_SWR);
 }
 
 TEST_CASE("STAR::bench::simulate") {

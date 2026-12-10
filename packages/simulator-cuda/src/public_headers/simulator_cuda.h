@@ -20,6 +20,9 @@ cuda_simulate(const uint32_t num_months_to_simulate,
               const struct PlanParamsCuda_C_Arrays *const plan_params_c_arrays,
               struct ResultCudaArrays *const out);
 
+// Runs a TPAW simulation with the built-in test parameters.
+void cuda_test(void);
+
 struct StocksAndBondsFLOAT cuda_get_empirical_annual_non_log_mean(
     const uint64_t seed,
     const uint32_t num_runs,

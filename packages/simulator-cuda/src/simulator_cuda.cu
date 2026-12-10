@@ -24,6 +24,10 @@ cuda_simulate(const uint32_t num_months_to_simulate,
                             *out);
 }
 
+void cuda_test(void) {
+  simulate::simulate_test();
+}
+
 struct StocksAndBondsFLOAT cuda_get_empirical_annual_non_log_mean(
     const uint64_t seed,
     const uint32_t num_runs,

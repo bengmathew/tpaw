@@ -14,6 +14,8 @@ namespace simulate {
            const PlanParamsCuda &plan_params,
            const PlanParamsCuda_Vectors &plan_params_vectors,
            ResultCudaArrays &out);
+
+  void simulate_test();
 }
 
 #endif // SIMULATE_H
