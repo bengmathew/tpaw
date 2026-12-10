@@ -1,21 +1,15 @@
 steps:
   - name: python:3.13-slim
-    env:
-      - 'COMMIT_SHA=${COMMIT_SHA}'
-      - 'BUILD_ID=${BUILD_ID}'
     script: |
       #!/usr/bin/env python3
-      import os
       import tomllib
       from pathlib import Path
 
       with Path("packages/simulator-rust/Cargo.toml").open("rb") as manifest:
           version = tomllib.load(manifest)["package"]["version"]
 
-      commit = os.environ["COMMIT_SHA"][:7] or "build"
-      build = os.environ["BUILD_ID"].replace("-", "")[:12]
       # Docker tags use '_' in place of SemVer's '+' separator.
-      tag = f"{version.replace('+', '_')}-{commit}-{build}"
+      tag = version.replace("+", "_")
       if len(tag) > 128:
           raise SystemExit(f"The simulator image tag exceeds Docker's 128-character limit: {tag}")
       Path("/workspace/simulator-image-tag").write_text(tag, encoding="utf-8")
@@ -29,27 +23,23 @@ steps:
       set -euo pipefail
 
       tag=$(cat /workspace/simulator-image-tag)
-      versioned_image="${SIMULATOR_IMAGE%:*}:${tag}"
+      versioned_image="${SIMULATOR_IMAGE}:${tag}"
 
       docker build --pull \
-        --build-arg CUDA_BUILD_JOBS=4 \
-        --tag "$SIMULATOR_IMAGE" \
+        --build-arg CUDA_BUILD_JOBS=24 \
         --tag "$versioned_image" \
         --file packages/simulator-rust/Dockerfile \
         packages
       docker push "$versioned_image"
       echo "Published $versioned_image"
 
-images:
-  - '${_SIMULATOR_IMAGE}'
-
 substitutions:
   _ARTIFACT_REGISTRY_LOCATION: us-central1
   _ARTIFACT_REGISTRY_REPOSITORY: simulator-docker
-  _SIMULATOR_IMAGE: '${_ARTIFACT_REGISTRY_LOCATION}-docker.pkg.dev/${PROJECT_ID}/${_ARTIFACT_REGISTRY_REPOSITORY}/simulator:${COMMIT_SHA:-build}-${BUILD_ID}'
+  _SIMULATOR_IMAGE: '${_ARTIFACT_REGISTRY_LOCATION}-docker.pkg.dev/${PROJECT_ID}/${_ARTIFACT_REGISTRY_REPOSITORY}/simulator'
 
 options:
   dynamicSubstitutions: true
-  machineType: E2_HIGHCPU_8
+  machineType: E2_HIGHCPU_32
 
 timeout: 1600s
