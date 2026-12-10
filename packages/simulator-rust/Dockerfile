@@ -4,7 +4,7 @@
 # DOCKER BUILD SHOULD BE RUN FROM THE PARENT DIRECTORY!
 # docker build -f simulator-rust/Dockerfile -t simulator .
 # -----------------------------------------------------
-  FROM nvidia/cuda:12.9.1-cudnn-devel-ubuntu24.04
+  FROM nvidia/cuda:12.9.1-cudnn-devel-ubuntu24.04 AS build
   USER root
   WORKDIR /root
   
@@ -46,4 +46,18 @@
     . "$HOME/.cargo/env" && \
     cargo build --release --timings
   
-  ENTRYPOINT /root/simulator-rust/target/release/simulator serve
+  FROM nvidia/cuda:12.9.1-runtime-ubuntu24.04 AS runtime
+  USER root
+  WORKDIR /root/simulator-rust
+
+  RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates libssl3t64 libstdc++6 && \
+    rm -rf /var/lib/apt/lists/*
+
+  ENV LD_LIBRARY_PATH="/usr/local/lib:$LD_LIBRARY_PATH"
+
+  COPY --from=build /usr/local/lib/libsimulator-cuda.so /usr/local/lib/libsimulator-cuda.so
+  COPY --from=build /root/simulator-rust/target/release/simulator target/release/simulator
+  COPY --from=build /root/simulator-rust/target/cargo-timings/cargo-timing.html target/cargo-timings/cargo-timing.html
+
+  ENTRYPOINT ["/root/simulator-rust/target/release/simulator", "serve"]
