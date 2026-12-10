@@ -36,9 +36,10 @@
   COPY simulator-cuda /root/simulator-cuda
   
   WORKDIR /root/simulator-cuda
+  ARG CUDA_BUILD_JOBS
   RUN meson setup buildrelease --buildtype=release -Dtest_mode=false && \
     cd buildrelease && \
-    ninja install
+    ninja ${CUDA_BUILD_JOBS:+-j "$CUDA_BUILD_JOBS"} install
   
   WORKDIR /root/simulator-rust
   RUN \

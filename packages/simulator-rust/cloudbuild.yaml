@@ -1,15 +1,44 @@
 steps:
+  - name: python:3.13-slim
+    env:
+      - 'COMMIT_SHA=${COMMIT_SHA}'
+      - 'BUILD_ID=${BUILD_ID}'
+    script: |
+      #!/usr/bin/env python3
+      import os
+      import tomllib
+      from pathlib import Path
+
+      with Path("packages/simulator-rust/Cargo.toml").open("rb") as manifest:
+          version = tomllib.load(manifest)["package"]["version"]
+
+      commit = os.environ["COMMIT_SHA"][:7] or "build"
+      build = os.environ["BUILD_ID"].replace("-", "")[:12]
+      # Docker tags use '_' in place of SemVer's '+' separator.
+      tag = f"{version.replace('+', '_')}-{commit}-{build}"
+      if len(tag) > 128:
+          raise SystemExit(f"The simulator image tag exceeds Docker's 128-character limit: {tag}")
+      Path("/workspace/simulator-image-tag").write_text(tag, encoding="utf-8")
+
   - name: gcr.io/cloud-builders/docker
     env:
       - DOCKER_BUILDKIT=1
-    args:
-      - build
-      - --pull
-      - --tag
-      - '${_SIMULATOR_IMAGE}'
-      - --file
-      - packages/simulator-rust/Dockerfile
-      - packages
+      - 'SIMULATOR_IMAGE=${_SIMULATOR_IMAGE}'
+    script: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      tag=$(cat /workspace/simulator-image-tag)
+      versioned_image="${SIMULATOR_IMAGE%:*}:${tag}"
+
+      docker build --pull \
+        --build-arg CUDA_BUILD_JOBS=4 \
+        --tag "$SIMULATOR_IMAGE" \
+        --tag "$versioned_image" \
+        --file packages/simulator-rust/Dockerfile \
+        packages
+      docker push "$versioned_image"
+      echo "Published $versioned_image"
 
 images:
   - '${_SIMULATOR_IMAGE}'
