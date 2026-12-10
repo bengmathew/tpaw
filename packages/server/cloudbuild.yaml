@@ -59,5 +59,4 @@ substitutions:
   _DOWN_FOR_UPDATE: ''
 options:
   logging: CLOUD_LOGGING_ONLY
-  machineType: E2_HIGHCPU_8
 timeout: 1600s
