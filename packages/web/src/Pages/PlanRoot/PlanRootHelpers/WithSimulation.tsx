@@ -19,7 +19,6 @@ import React, {
   useRef,
   useState,
 } from 'react'
-import { useGlobalSuspenseFallbackContext } from '../../../../pages/_app'
 import { appPaths } from '../../../AppPaths'
 import { PlanParamsNormalized } from '@tpaw/common'
 import { normalizePlanParamsInverse } from '@tpaw/common'
@@ -33,6 +32,7 @@ import { infoToast } from '../../../Utils/CustomToasts'
 import { UnionToIntersection } from '../../../Utils/UnionToIntersection'
 import { useAssertConst } from '../../../Utils/UseAssertConst'
 import { useURLParam } from '../../../Utils/UseURLParam'
+import { useGlobalSuspenseFallbackContext } from '../../App/GlobalSuspenseFallback'
 import { User, useUser } from '../../App/WithUser'
 import { Plan } from '../Plan/Plan'
 import { PlanFileData, PlanFileDataFns } from '../PlanRootFile/PlanFileData'

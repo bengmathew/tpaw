@@ -21,6 +21,7 @@ const nextConfig = {
       },
     ]
   },
+  allowedDevOrigins: ['**.tpawplanner.com'],
 }
 
 module.exports = withSentryConfig(nextConfig, {

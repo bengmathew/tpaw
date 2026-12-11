@@ -11,7 +11,7 @@ import { PlanRootServer } from './PlanRootServer/PlanRootServer'
 import { PlanRootFile } from './PlanRootFile/PlanRootFile'
 import { useFirebaseUser } from '../App/WithFirebaseUser'
 import { asyncEffect2 } from '../../Utils/AsyncEffect'
-import { useGlobalSuspenseFallbackContext } from '../../../pages/_app'
+import { useGlobalSuspenseFallbackContext } from '../App/GlobalSuspenseFallback'
 import { useAssertConst } from '../../Utils/UseAssertConst'
 import { useSetGlobalError } from '../App/GlobalErrorBoundary'
 
