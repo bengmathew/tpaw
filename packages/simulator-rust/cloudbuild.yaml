@@ -11,10 +11,10 @@ steps:
           version = tomllib.load(manifest)["package"]["version"]
 
       built_at = datetime.now(ZoneInfo("America/Los_Angeles"))
-      milliseconds = built_at.microsecond // 1000
-      timestamp = f"{built_at:%Y-%m-%d_%H-%M-%S}.{milliseconds:03d}_{built_at:%Z}"
+      timestamp = f"{built_at:%Y-%m-%d_%H-%M-%S}_{built_at:%Z}"
       # Docker tags use '_' in place of SemVer's '+' separator.
-      tag = f"{version.replace('+', '_')}-{timestamp}"
+      tag_version = version.replace(".", "-", 2).replace("+", "_")
+      tag = f"{tag_version}_{timestamp}"
       if len(tag) > 128:
           raise SystemExit(f"The simulator image tag exceeds Docker's 128-character limit: {tag}")
       Path("/workspace/simulator-image-tag").write_text(tag, encoding="utf-8")

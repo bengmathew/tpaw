@@ -99,17 +99,17 @@ pub async fn serve() {
     axum::serve(listener, app).await.unwrap();
 }
 
-async fn handle_cuda_test() -> StatusCode {
+async fn handle_cuda_test() -> Response {
     match tokio::task::spawn_blocking(|| {
         // SAFETY: The CUDA test uses built-in inputs and takes no arguments.
         unsafe { cuda_test() }
     })
     .await
     {
-        Ok(()) => StatusCode::OK,
+        Ok(()) => (StatusCode::OK, "ok").into_response(),
         Err(error) => {
             tracing::error!(%error, "CUDA health check task failed");
-            StatusCode::SERVICE_UNAVAILABLE
+            StatusCode::SERVICE_UNAVAILABLE.into_response()
         }
     }
 }
