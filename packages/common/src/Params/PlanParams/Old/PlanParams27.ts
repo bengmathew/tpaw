@@ -25,6 +25,7 @@ import { PlanParams26 as PlanParamsPrev } from './PlanParams26'
 
 export namespace PlanParams27 {
   // Just to re-emphasize that currentVersion has the const type.
+  // eslint-disable-next-line @typescript-eslint/no-magic-numbers, @typescript-eslint/no-unnecessary-type-assertion
   export const currentVersion = 27 as number as 27
 
   export const MAX_LABEL_LENGTH = 150

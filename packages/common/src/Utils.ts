@@ -14,7 +14,7 @@ export function assertFalse(): never {
 
 export function fGet<T>(x: T | null | undefined): T {
   assert(x !== null && x !== undefined)
-  return x as T
+  return x
 }
 
 // Adds the undefined type.
@@ -28,7 +28,7 @@ export function noCase(x: never): never {
 
 export function nundef<T>(x: T | undefined): T {
   assert(x !== undefined)
-  return x as T
+  return x
 }
 
 export const linearFnFomPoints = (

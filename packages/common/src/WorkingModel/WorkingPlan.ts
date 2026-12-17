@@ -68,7 +68,7 @@ export namespace WorkingPlan {
         switch (planActionAndTarget.action.type) {
           case 'create':
             // TODO:
-            assertFalse()
+            return assertFalse()
           default:
             noCase(planActionAndTarget.action.type)
         }
@@ -156,7 +156,7 @@ export namespace WorkingPlan {
           }
           case 'planParamChange':
           case 'setHead':
-          case 'setLabel':
+          case 'setLabel': {
             const model = _applyUpdateAction(
               planActionAndTarget.action,
               currModel,
@@ -166,6 +166,7 @@ export namespace WorkingPlan {
               transactions,
             )
             return [model, ...otherModels]
+          }
           default:
             noCase(planActionAndTarget.action)
         }
@@ -250,7 +251,7 @@ export namespace WorkingPlan {
           )
         }
         case 'failed':
-          assertFalse()
+          return assertFalse()
         default:
           noCase(helperResult)
       }

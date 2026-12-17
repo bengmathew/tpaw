@@ -74,9 +74,8 @@ const _removeRetirementReferencesFromLabeledAmountTimedList = (
           case 'max':
             return month
           default:
-            noCase(month)
+            return noCase(month)
         }
-
       default:
         noCase(month)
     }
@@ -136,20 +135,22 @@ const _removeRetirementReferencesFromLabeledAmountTimedList = (
     amountAndTiming: LabeledAmountTimed['amountAndTiming'],
   ): LabeledAmountTimed['amountAndTiming'] => {
     switch (amountAndTiming.type) {
-      case 'oneTime':
+      case 'oneTime': {
         const month = handleMonth(amountAndTiming.month)
         return month === amountAndTiming.month
           ? amountAndTiming
           : month.type === 'inThePast'
             ? { type: 'inThePast' }
             : { ...amountAndTiming, month }
-      case 'recurring':
+      }
+      case 'recurring': {
         const monthRange = handleMonthRange(amountAndTiming.monthRange)
         return monthRange === amountAndTiming.monthRange
           ? amountAndTiming
           : monthRange.type === 'inThePast'
             ? { type: 'inThePast' }
             : { ...amountAndTiming, monthRange }
+      }
       case 'inThePast':
         return amountAndTiming
       default:
@@ -203,7 +204,7 @@ const _removeRetirementReferencesFromGlidePaths = (
           case 'max':
             return true
           default:
-            noCase(month)
+            return noCase(month)
         }
       default:
         noCase(month)

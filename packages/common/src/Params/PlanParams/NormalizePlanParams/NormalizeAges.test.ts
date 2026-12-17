@@ -69,7 +69,7 @@ describe('NormalizePlanParamsAges', () => {
           isRetired: true,
           numMonthsLeft: 20 * 12 + 3 - 10 * 12,
         },
-      } as ReturnType<typeof _forPerson>)
+      })
     })
 
     test.each([

@@ -104,10 +104,7 @@ export namespace PlanParams14 {
   }
 
   export type TPAWRiskLevel =
-    | 'riskLevel-1'
-    | 'riskLevel-2'
-    | 'riskLevel-3'
-    | 'riskLevel-4'
+    'riskLevel-1' | 'riskLevel-2' | 'riskLevel-3' | 'riskLevel-4'
 
   export type TPAWRisk = {
     tpaw: {
@@ -567,50 +564,50 @@ const v13Guard: JSONGuard<TPAWParamsV13.Params> = (parsed: any) => {
       version === 6
         ? TPAWParamsV6.validator(parsed)
         : v5
-        ? TPAWParamsV6.fromV5(v5)
-        : null
+          ? TPAWParamsV6.fromV5(v5)
+          : null
 
     const v7 =
       version === 7
         ? TPAWParamsV7.validator(parsed)
         : v6
-        ? TPAWParamsV7.fromV6(v6)
-        : null
+          ? TPAWParamsV7.fromV6(v6)
+          : null
 
     const v8 =
       version === 8
         ? TPAWParamsV8.validator(parsed)
         : v7
-        ? TPAWParamsV8.fromV7(v7)
-        : null
+          ? TPAWParamsV8.fromV7(v7)
+          : null
 
     const v9 =
       version === 9
         ? TPAWParamsV9.validator(parsed)
         : v8
-        ? TPAWParamsV9.fromV8(v8)
-        : null
+          ? TPAWParamsV9.fromV8(v8)
+          : null
 
     const v10 =
       version === 10
         ? TPAWParamsV10.validator(parsed)
         : v9
-        ? TPAWParamsV10.fromV9(v9)
-        : null
+          ? TPAWParamsV10.fromV9(v9)
+          : null
 
     const v11 =
       version === 11
         ? TPAWParamsV11.validator(parsed)
         : v10
-        ? TPAWParamsV11.fromV10(v10)
-        : null
+          ? TPAWParamsV11.fromV10(v10)
+          : null
 
     const v12 =
       version === 12
         ? TPAWParamsV12.validator(parsed)
         : v11
-        ? TPAWParamsV12.fromV11(v11)
-        : null
+          ? TPAWParamsV12.fromV11(v11)
+          : null
 
     return success(
       version === 13
@@ -645,7 +642,11 @@ const _v1ToV2 = (
         yearRange: { ...x.yearRange, start: 'retirement' as const },
       })
     } else {
-      start < v1.age.retirement ? savings.push(x) : retirementIncome.push(x)
+      if (start < v1.age.retirement) {
+        savings.push(x)
+      } else {
+        retirementIncome.push(x)
+      }
     }
   })
 
@@ -674,7 +675,6 @@ const _v3ToV4 = (
     x: TPAWParamsV3WithoutHistorical['savings'][number],
     id: number,
   ): TPAWParamsV4.ValueForYearRange => ({ ...x, id })
-  retirementIncome
   return {
     ...rest,
     v: 4,
@@ -695,12 +695,12 @@ const _v4ToV5 = (
     year === 'start'
       ? { type: 'now' }
       : typeof year === 'number'
-      ? { type: 'numericAge', person: 'person1', age: year }
-      : {
-          type: 'namedAge',
-          person: 'person1',
-          age: year === 'end' ? 'max' : year,
-        }
+        ? { type: 'numericAge', person: 'person1', age: year }
+        : {
+            type: 'namedAge',
+            person: 'person1',
+            age: year === 'end' ? 'max' : year,
+          }
 
   const valueForYearRange = ({
     yearRange,
@@ -756,9 +756,9 @@ const _numericYear = (
   x === 'start'
     ? age.start
     : x === 'lastWorkingYear'
-    ? age.retirement - 1
-    : x === 'retirement'
-    ? age.retirement
-    : x === 'end'
-    ? age.end
-    : x
+      ? age.retirement - 1
+      : x === 'retirement'
+        ? age.retirement
+        : x === 'end'
+          ? age.end
+          : x

@@ -685,7 +685,7 @@ export const getPlanParamsChangeActionImpl = (
       return {
         applyToClone: (clone) => {
           switch (value) {
-            case 'monteCarlo':
+            case 'monteCarlo': {
               if (clone.advanced.sampling.type === 'monteCarlo') return
               const defaultSampling = _.cloneDeep(
                 partialDefaultDatelessPlanParams.advanced.sampling,
@@ -698,6 +698,7 @@ export const getPlanParamsChangeActionImpl = (
                   defaultSampling.data,
               }
               break
+            }
             case 'historical':
               if (clone.advanced.sampling.type === 'historical') return
               clone.advanced.sampling = {

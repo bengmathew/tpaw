@@ -16,6 +16,7 @@ import { assert, block, letIn, noCase } from '../../../Utils'
 import { NonPlanParams24 as NonPlanParamsPrev } from './NonPlanParams24'
 export namespace NonPlanParams25 {
   // Just to re-emphasize that currentVersion has the const type.
+  // eslint-disable-next-line @typescript-eslint/no-magic-numbers, @typescript-eslint/no-unnecessary-type-assertion
   export const currentVersion = 25 as number as 25
   export type NonPlanParams = {
     v: typeof currentVersion

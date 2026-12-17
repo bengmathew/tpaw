@@ -48,7 +48,7 @@ export namespace API {
   const email: JSONGuard<string> = chain(string, trimmed, (x) => {
     const EMAIL_REGEX = /^[^@]+@([^@]+\.[^@]+)$/
     const DNS_REGEX =
-      /^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\-]*[A-Za-z0-9])$/
+      /^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9])$/
 
     const emailMatch = EMAIL_REGEX.exec(x)
     if (emailMatch === null || !emailMatch[1])

@@ -28,6 +28,7 @@ import {
 
 export namespace PlanParams28 {
   // Just to re-emphasize that currentVersion has the const type.
+  // eslint-disable-next-line @typescript-eslint/no-magic-numbers, @typescript-eslint/no-unnecessary-type-assertion
   export const currentVersion = 28 as number as 28
 
   export const CONSTANTS = block(() => {

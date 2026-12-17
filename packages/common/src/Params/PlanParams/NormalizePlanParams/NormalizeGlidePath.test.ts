@@ -182,7 +182,7 @@ describe('NormalizeGlidePath', () => {
         atOrPastEnd: intermediate
           .filter((x) => x.issue === 'atOrPastEnd')
           .map(normEntry),
-      } as NormalizedGlidePath)
+      })
     },
   )
 })

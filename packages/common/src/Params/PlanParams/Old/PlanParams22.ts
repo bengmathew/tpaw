@@ -828,7 +828,7 @@ export namespace PlanParams22 {
             (): PlanParams['advanced']['annualReturns']['historical'] => {
               const prev = previous.advanced.annualReturns.historical
               switch (prev.type) {
-                case 'adjusted':
+                case 'adjusted': {
                   const { correctForBlockSampling } = prev
                   switch (prev.adjustment.type) {
                     case 'by':
@@ -865,9 +865,9 @@ export namespace PlanParams22 {
                         },
                       } as const
                     default:
-                      noCase(prev.adjustment)
+                      return noCase(prev.adjustment)
                   }
-
+                }
                 case 'fixed':
                   return {
                     stocks: {

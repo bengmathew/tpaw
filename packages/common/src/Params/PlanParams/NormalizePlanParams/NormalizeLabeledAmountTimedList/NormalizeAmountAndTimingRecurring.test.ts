@@ -1,4 +1,4 @@
-import _, { now } from 'lodash'
+import _ from 'lodash'
 import { getMonthToMFN, normalizeAges } from '../NormalizeAges'
 import {
   NormalizedAmountAndTimingRecurring,
@@ -6,7 +6,7 @@ import {
   normalizeAmountAndTimingRecurring,
 } from './NormalizeAmountAndTimingRecurring'
 import { normalizedMonthErrorMsg } from './NormalizedMonth'
-import { assertFalse, fGet } from '../../../../Utils'
+import { assertFalse } from '../../../../Utils'
 import { Month } from '../../PlanParams'
 import { CalendarMonthFns } from '../../../../Misc/CalendarMonthFns'
 const {
@@ -123,11 +123,19 @@ describe('NormalizeAmountAndTimingRecurring', () => {
     )
   })
 
-  type oneTo12 = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+  type EveryXMonths = NormalizedAmountAndTimingRecurring['everyXMonths']
   describe('_stepRecurringAmountToCurrent', () => {
-    test.each([
-      [-1, 1, 1 as oneTo12, 0, 1],
-      [-1, 1, 2 as oneTo12, 1, 1],
+    type RecurringAmountCase = [
+      monthAsMFN: number,
+      value: number,
+      everyXMonths: EveryXMonths,
+      resultMonthAsMFN: number,
+      resultValue: number,
+    ]
+
+    test.each<RecurringAmountCase>([
+      [-1, 1, 1, 0, 1],
+      [-1, 1, 2, 1, 1],
     ])(
       'no delta',
       (monthAsMFN, value, everyXMonths, resultMonthAsMFN, resultValue) => {
@@ -141,9 +149,9 @@ describe('NormalizeAmountAndTimingRecurring', () => {
       },
     )
 
-    test.each([
-      [-1, 101, 1 as oneTo12, 0, _.round(101 * 1.1)],
-      [-1, 101, 2 as oneTo12, 1, _.round(101 * 1.1)],
+    test.each<RecurringAmountCase>([
+      [-1, 101, 1, 0, _.round(101 * 1.1)],
+      [-1, 101, 2, 1, _.round(101 * 1.1)],
     ])(
       'delta:by .1 percent every recurrance',
       (monthAsMFN, value, everyXMonths, resultMonthAsMFN, resultValue) => {
@@ -188,10 +196,10 @@ describe('NormalizeAmountAndTimingRecurring', () => {
     const nowAsCalendarDay = { year: 2024, month: 3 }
     const mfnToCalendarMonth = CalendarMonthFns.getFromMFN(nowAsCalendarDay)
 
-    test.each([
-      [1, 1 as oneTo12, [0, 101 * 1.1]],
-      [1, 2 as oneTo12, [1, 101 * 1.1]],
-      [1, 3 as oneTo12, null],
+    test.each<[number, EveryXMonths, [number, number] | null]>([
+      [1, 1, [0, 101 * 1.1]],
+      [1, 2, [1, 101 * 1.1]],
+      [1, 3, null],
     ])('in past %#', (end, recurrance, result) => {
       expect(
         _stepStartToCurrent(
@@ -224,10 +232,10 @@ describe('NormalizeAmountAndTimingRecurring', () => {
                       }
                     : {
                         type: 'calendarMonth',
-                        calendarMonth: mfnToCalendarMonth(fGet(result[0])),
+                        calendarMonth: mfnToCalendarMonth(result[0]),
                       },
               },
-              baseAmount: _.round(fGet(result[1])),
+              baseAmount: _.round(result[1]),
             }
           : null,
       )
@@ -261,16 +269,28 @@ describe('NormalizeAmountAndTimingRecurring', () => {
     const validRangeAsMFN = { start: 1, end: 5 }
 
     test.each([
-      [3, 2, [2, 2, { start: 1, end: 3 }, null, null]],
+      [3, 2, [2, 2, { start: 1, end: 3 }, null, null] as const],
       [
         6,
         2,
-        [5, 2, { start: 2, end: 6 }, null, normalizedMonthErrorMsg.outOfRange],
+        [
+          5,
+          2,
+          { start: 2, end: 6 },
+          null,
+          normalizedMonthErrorMsg.outOfRange,
+        ] as const,
       ],
       [
         3,
         5,
-        [0, 4, { start: 1, end: 3 }, normalizedMonthErrorMsg.outOfRange, null],
+        [
+          0,
+          4,
+          { start: 1, end: 3 },
+          normalizedMonthErrorMsg.outOfRange,
+          null,
+        ] as const,
       ],
     ])('endAndDuration', (endAsMFN, duration, result) => {
       const r = normalizeAmountAndTimingRecurring(
@@ -301,7 +321,7 @@ describe('NormalizeAmountAndTimingRecurring', () => {
           resultStartError,
           resultEndError,
         ] = result
-        expect(r).toEqual({
+        expect(r).toEqual<NormalizedAmountAndTimingRecurring>({
           type: 'recurring',
           monthRange: {
             type: 'endAndDuration',
@@ -331,7 +351,7 @@ describe('NormalizeAmountAndTimingRecurring', () => {
           everyXMonths: 3,
           baseAmount: 100,
           delta: null,
-        } as NormalizedAmountAndTimingRecurring)
+        })
       }
     })
 
@@ -390,7 +410,7 @@ describe('NormalizeAmountAndTimingRecurring', () => {
           resultStartError,
           resultEndError,
         ] = result
-        expect(r).toEqual({
+        expect(r).toEqual<NormalizedAmountAndTimingRecurring>({
           type: 'recurring',
           monthRange: {
             type: 'startAndDuration',
@@ -420,7 +440,7 @@ describe('NormalizeAmountAndTimingRecurring', () => {
           everyXMonths: 3,
           baseAmount: 100,
           delta: null,
-        } as NormalizedAmountAndTimingRecurring)
+        })
       }
     })
 
@@ -475,7 +495,7 @@ describe('NormalizeAmountAndTimingRecurring', () => {
           resultStartError,
           resultEndError,
         ] = result
-        expect(r).toEqual({
+        expect(r).toEqual<NormalizedAmountAndTimingRecurring>({
           type: 'recurring',
           monthRange: {
             type: 'startAndEnd',
@@ -506,7 +526,7 @@ describe('NormalizeAmountAndTimingRecurring', () => {
           everyXMonths: 3,
           baseAmount: 100,
           delta: null,
-        } as NormalizedAmountAndTimingRecurring)
+        })
       }
     })
   })

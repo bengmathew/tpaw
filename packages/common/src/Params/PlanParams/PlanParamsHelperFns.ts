@@ -212,7 +212,6 @@ export namespace PlanParamsHelperFns {
   ) => {
     const { datingInfo } = planParamsNorm
     assert(!datingInfo.isDated)
-    const {} = datingInfo
     const timestamp = datingInfo.nowAsTimestampNominal
     const nowAsCalendarMonth = CalendarMonthFns.fromTimestamp(
       datingInfo.nowAsTimestampNominal,
@@ -228,7 +227,7 @@ export namespace PlanParamsHelperFns {
         case 'now':
           return _forNowMonth()
         case 'calendarMonth':
-          assertFalse()
+          return assertFalse()
         case 'namedAge':
         case 'numericAge':
           return month

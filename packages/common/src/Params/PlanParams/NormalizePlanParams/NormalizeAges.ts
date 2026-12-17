@@ -1,8 +1,14 @@
-
 import { CalendarMonthFns } from '../../../Misc/CalendarMonthFns'
 import { SimpleRange } from '../../../Misc/SimpleRange'
 import { block, fGet, noCase, assert, PickType } from '../../../Utils'
-import { PlanParams, CalendarMonth, Month, Person, PLAN_PARAMS_CONSTANTS, InMonths } from '../PlanParams'
+import {
+  PlanParams,
+  CalendarMonth,
+  Month,
+  Person,
+  PLAN_PARAMS_CONSTANTS,
+  InMonths,
+} from '../PlanParams'
 
 export type MonthToMFN = ReturnType<typeof getMonthToMFN>
 
@@ -83,7 +89,7 @@ export const getMonthToMFN = (
           case 'max':
             return person.maxAge.asMFN
           default:
-            noCase(month)
+            return noCase(month)
         }
       }
       case 'numericAge': {
@@ -210,7 +216,7 @@ const _forPerson = (
           numMonthsLeft: maxAge.asMFN,
           isRetired: true,
         }
-      case 'retirementDateSpecified':
+      case 'retirementDateSpecified': {
         const ageIfSpecified = {
           asMFN: currentAgeInfo.asMFN + orig.retirementAge.inMonths,
           baseValue: orig.retirementAge,
@@ -232,6 +238,7 @@ const _forPerson = (
           numMonthsLeft: maxAge.asMFN - (ageIfInFuture?.asMFN ?? 0),
           isRetired: ageIfInFuture === null,
         }
+      }
       default:
         noCase(orig)
     }
