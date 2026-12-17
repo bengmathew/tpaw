@@ -37,7 +37,7 @@ export const PlanInputAge = React.memo((props: PlanInputBodyPassThruProps) => {
             return { location, months: [] }
           case 'oneTime':
             return { location, months: [amountAndTiming.month] }
-          case 'recurring':
+          case 'recurring': {
             const { monthRange: range } = amountAndTiming
             switch (range.type) {
               case 'startAndEnd':
@@ -47,8 +47,9 @@ export const PlanInputAge = React.memo((props: PlanInputBodyPassThruProps) => {
               case 'endAndDuration':
                 return { location, months: [range.end, range.duration] }
               default:
-                noCase(range)
+                return noCase(range)
             }
+          }
           default:
             noCase(amountAndTiming)
         }

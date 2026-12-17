@@ -803,7 +803,7 @@ export const PlanInputRiskTPAWSummary = React.memo(
             planParamsNormInstant.risk.tpaw.additionalAnnualSpendingTilt,
           )}
         </h2>
-        {advancedCount > -0 && (
+        {advancedCount > 0 && (
           <>
             <h2 className="">Advanced</h2>
             {DEFAULT_RISK_TPAW.riskTolerance.deltaAtMaxAge !==

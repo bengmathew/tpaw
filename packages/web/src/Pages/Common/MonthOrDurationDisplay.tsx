@@ -87,16 +87,17 @@ export const getNormalizedMonthStr = (
         case 'max':
           return result(`At ${prefix} max age`, 'noDash')
         default:
-          noCase(normValue.baseValue)
+          return noCase(normValue.baseValue)
       }
     }
-    case 'numericAge':
+    case 'numericAge': {
       const prefix = `When ${youAreOrYourPartnerIs(normValue.baseValue.person)}`
       return result(
         prefix,
         'dash',
         `${prefix} ${InMonthsFns.toStr(normValue.baseValue.age)}`,
       )
+    }
     default:
       noCase(normValue.baseValue)
   }

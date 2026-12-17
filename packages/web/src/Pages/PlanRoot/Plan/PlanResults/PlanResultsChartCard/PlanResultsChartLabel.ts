@@ -18,7 +18,7 @@ export const planResultsChartLabel = (
   panelType: PlanResultsChartType,
 ) => {
   switch (panelType) {
-    case 'portfolio':
+    case 'portfolio': {
       const full = ['Portfolio Balance']
       return {
         label: { full, forMenu: full },
@@ -26,6 +26,7 @@ export const planResultsChartLabel = (
         description: 'Savings portfolio balance',
         yAxisDescription: _yAxisDescriptionType.realDollarsExplanation,
       }
+    }
     case 'asset-allocation-savings-portfolio': {
       const full = ['Asset Allocation']
       return {

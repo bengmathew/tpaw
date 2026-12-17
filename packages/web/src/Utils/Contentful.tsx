@@ -10,7 +10,7 @@ import {
   Text,
   TopLevelBlock,
 } from '@contentful/rich-text-types'
-import * as contentful from 'contentful'
+import { createClient, type EntryFieldTypes as Field } from 'contentful'
 import _ from 'lodash'
 import Link from 'next/link'
 import React, { cloneElement, isValidElement, ReactNode } from 'react'
@@ -19,30 +19,41 @@ import { assert, fGet } from './Utils'
 
 export namespace Contentful {
   export type InlineEntry = {
-    title: string
-    tpawBody: Document
-    spawBody?: Document
-    swrBody?: Document
+    contentTypeId: 'inline'
+    fields: {
+      title: Field.Symbol
+      tpawBody: Field.RichText
+      spawBody?: Field.RichText
+      swrBody?: Field.RichText
+    }
   }
 
   export type StandaloneEntry = {
-    title: string
-    slug: string
-    body: Document
-    type: 'article'
+    contentTypeId: 'standalone'
+    fields: {
+      title: Field.Symbol
+      slug: Field.Symbol
+      body: Field.RichText
+      type: Field.Symbol<'article'>
+    }
   }
   export type KnowledgeBaseOutlineEntry = {
-    title: string
-    items: (
-      | contentful.Entry<KnowledgeBaseOutlineEntry>
-      | contentful.Entry<KnowledgeBaseArticleEntry>
-    )[]
+    contentTypeId: 'knowledgeBaseOutline'
+    fields: {
+      title: Field.Symbol
+      items: Field.Array<
+        Field.EntryLink<KnowledgeBaseOutlineEntry | KnowledgeBaseArticleEntry>
+      >
+    }
   }
   export type KnowledgeBaseArticleEntry = {
-    internalTitle: string
-    publicTitle: string
-    slug: string
-    body: Document
+    contentTypeId: 'knowledgeBaseArticle'
+    fields: {
+      internalTitle: Field.Symbol
+      publicTitle: Field.Symbol
+      slug: Field.Symbol
+      body: Field.RichText
+    }
   }
 
   export type FetchedInline = { TPAW: Document; SPAW: Document; SWR: Document }
@@ -73,7 +84,7 @@ export namespace Contentful {
 
     const { items } = await _client().getEntries<InlineEntry>({
       content_type: 'inline',
-      'sys.id[in]': idArr.join(','),
+      'sys.id[in]': idArr,
     })
     const idMap = new Map<string, FetchedInline>()
     items.forEach((item) => {
@@ -257,7 +268,7 @@ export namespace Contentful {
     }) => {
       const href = (node: Block | Inline) => {
         const { target } = node.data as {
-          target: contentful.Entry<StandaloneEntry>
+          target: FetchedStandalone
         }
 
         return `/${target.fields.type}/${target.fields.slug}`
@@ -357,7 +368,7 @@ const _markerAnalysis = (
 }
 
 const _client = () =>
-  contentful.createClient({
+  createClient({
     ...Config.server.contentful,
     environment: 'master',
   })

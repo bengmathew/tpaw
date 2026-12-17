@@ -514,7 +514,7 @@ export const _paramsOk = (
                 !x.amountAndTiming.monthRange.duration.errorMsg
               )
             default:
-              noCase(x.amountAndTiming.monthRange)
+              return noCase(x.amountAndTiming.monthRange)
           }
         default:
           noCase(x.amountAndTiming)

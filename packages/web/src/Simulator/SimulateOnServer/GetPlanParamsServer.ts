@@ -58,7 +58,7 @@ export const getPlanParamsServer = (
           baseAmount: src.amountAndTiming.amount,
           deltaEveryRecurrence: noDelta,
         }
-      case 'recurring':
+      case 'recurring': {
         let amountAndTiming = src.amountAndTiming
         const monthRange = block((): WireInt32Range | null => {
           switch (amountAndTiming.monthRange.type) {
@@ -96,12 +96,13 @@ export const getPlanParamsServer = (
                 // When this is implemented, make sure to adjust the percent
                 // for every year which might be the input to every recurrence,
                 // which is what he server expects.
-                assertFalse()
+                return assertFalse()
               default:
                 noCase(amountAndTiming.delta.by.type)
             }
           }),
         }
+      }
       default:
         noCase(src.amountAndTiming)
     }

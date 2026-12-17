@@ -117,7 +117,7 @@ const _Body = React.memo(
             case 'ConcurrentChangeError':
               setGlobalError(new AppError('concurrentChange'))
               return
-            case 'PlanAndUserResult':
+            case 'PlanAndUserResult': {
               // View will be removed from under us, so no need to setState.
               const url = planPaths()
               new URL(window.location.href).searchParams.forEach((v, k) =>
@@ -128,8 +128,9 @@ const _Body = React.memo(
               // window.location.href = url.toString()
 
               break
+            }
             case '%other':
-              assertFalse()
+              return assertFalse()
             default:
               noCase(userPlanReset)
           }

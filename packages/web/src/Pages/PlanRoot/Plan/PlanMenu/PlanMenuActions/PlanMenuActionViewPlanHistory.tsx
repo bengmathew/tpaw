@@ -35,8 +35,9 @@ export const PlanMenuActionViewPlanHistory = React.memo(
       switch (historyStatus) {
         case 'fetched':
           handleSwitchToHistoryModeRef.current()
+          break
         case 'failed':
-          assertFalse()
+          return assertFalse()
         case 'fetching':
           break
         default:

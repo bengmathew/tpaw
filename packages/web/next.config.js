@@ -1,4 +1,3 @@
-const path = require('node:path')
 const { withSentryConfig } = require('@sentry/nextjs/config')
 
 /** @type {import('next').NextConfig} */

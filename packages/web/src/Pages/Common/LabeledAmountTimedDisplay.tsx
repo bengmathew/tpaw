@@ -31,7 +31,7 @@ export const LabeledAmountTimedDisplay = React.memo(
               )
             }
             case 'oneTime': {
-              assertFalse()
+              return assertFalse()
             }
             case 'recurring': {
               assert(amountAndTiming.delta === null)

@@ -362,7 +362,7 @@ const _processChoices = (
       switch (x.type) {
         case 'now':
           return 0
-        case 'namedAge':
+        case 'namedAge': {
           const personOffset = x.person === 'person1' ? 1 : 2
           switch (x.age) {
             case 'lastWorkingMonth':
@@ -372,7 +372,10 @@ const _processChoices = (
             // 0.3 for numeric age
             case 'max':
               return personOffset + 0.4
+            default:
+              return noCase(x)
           }
+        }
         case 'numericAge':
           return x.person === 'person1' ? 1.3 : 2.3
         case 'calendarMonth':

@@ -89,7 +89,6 @@ export namespace ChartStyling {
   }
 
   export namespace StripePattern {
-    export type PatternPathFn = ReturnType<typeof getPatternPathFn>
     export const getPatternPathFn = (viewport: Rect) => {
       type Args = {
         strokeWidth: number
@@ -115,6 +114,7 @@ export namespace ChartStyling {
       result.destroy = () => memoized.cache.clear?.()
       return result
     }
+    export type PatternPathFn = ReturnType<typeof getPatternPathFn>
     export const apply = (
       ctx: CanvasRenderingContext2D,
       { bg, stroke, gap }: StripePattern,

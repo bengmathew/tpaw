@@ -133,7 +133,7 @@ export namespace Sankey {
                     return line
                   })
                 }
-                case 'split':
+                case 'split': {
                   assert(!node.src.hidden)
                   const srcInfo = getNodeInfo(node.src)
                   return (
@@ -150,7 +150,7 @@ export namespace Sankey {
                       }}
                     />
                   )
-
+                }
                 default:
                   noCase(node)
               }

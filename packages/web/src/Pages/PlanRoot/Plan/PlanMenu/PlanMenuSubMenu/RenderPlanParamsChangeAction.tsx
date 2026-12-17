@@ -433,9 +433,9 @@ export const renderPlanParamsChangeAction = (
           if (value.bonds !== prev.bonds) {
             return `Set expected return of bonds to ${formatPercentage(1)(value.bonds)}`
           }
-          assertFalse()
+          return assertFalse()
         default:
-          noCase(value)
+          return noCase(value)
       }
     }
 

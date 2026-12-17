@@ -555,18 +555,21 @@ const _getChartPointerBoxComponents = (ctx: CanvasRenderingContext2D) => {
                   xs.push(x)
                   x = x + w + opts.gap.horz
                 })
+                break
               case 'end':
                 x += extraW
                 colWidths.forEach((w) => {
                   xs.push(x)
                   x = x + w + opts.gap.horz
                 })
-              case 'between':
+                break
+              case 'between': {
                 const gap = opts.gap.horz + extraW / (numCols - 1)
                 colWidths.forEach((w) => {
                   xs.push(x)
                   x = x + w + gap
                 })
+              }
             }
             return xs
           })

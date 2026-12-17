@@ -18,7 +18,6 @@
     "@firebase/util": true,
     "@parcel/watcher": true,
     "@prisma/engines": true,
-    "contentful": true,
     "prisma": true,
     "protobufjs": true,
     "unrs-resolver": true

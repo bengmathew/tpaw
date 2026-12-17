@@ -17,7 +17,7 @@ export const MonthRangeDisplay = React.memo(
       <div className={clsx(className)}>
         {block(() => {
           switch (value.type) {
-            case 'startAndEnd':
+            case 'startAndEnd': {
               const durationStr = getMonthRangeDurationStr(value)
               return (
                 <>
@@ -38,6 +38,7 @@ export const MonthRangeDisplay = React.memo(
                   {durationStr && <h2 className="">{durationStr}</h2>}
                 </>
               )
+            }
             case 'startAndDuration':
               return (
                 <>

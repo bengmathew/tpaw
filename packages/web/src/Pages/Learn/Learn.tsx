@@ -264,6 +264,7 @@ const _Outline = React.memo(
       <div className={`${className}`} onClick={onClick}>
         <div className="">
           {outline.fields.items.map((item, i) => {
+            assert('fields' in item, 'Unresolved knowledge base entry')
             if (_isArticle(item)) {
               return (
                 <_Link
@@ -336,6 +337,7 @@ const _flatten = (
 ): FlatNode[] => {
   return _.flatten(
     outline.fields.items.map((item) => {
+      assert('fields' in item, 'Unresolved knowledge base entry')
       if (_isArticle(item))
         return [
           { title: item.fields.publicTitle, slug: item.fields.slug, indent },

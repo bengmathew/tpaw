@@ -255,10 +255,10 @@ const _Body = React.memo(
       if (rewindToTimestamp === null) return null
       switch (serverHistoryPreBaseInfo.state.type) {
         case 'failed':
-          assertFalse()
+          return assertFalse()
         case 'fetching':
           return { type: 'fetching' as const }
-        case 'fetched':
+        case 'fetched': {
           const preBase = serverHistoryPreBaseInfo.state
           if (
             rewindToTimestamp < preBase.planParamsHistory[0].params.timestamp
@@ -271,6 +271,9 @@ const _Body = React.memo(
             rewindTo: rewindToTimestamp,
             planParamsHistoryPreBase: preBase.planParamsHistory,
           }
+        }
+        default:
+          return noCase(serverHistoryPreBaseInfo.state)
       }
     })
 

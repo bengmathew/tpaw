@@ -202,7 +202,7 @@ export const useServerSyncPlan = (
             )
             setGlobalError(new AppError('concurrentChange'))
             break
-          case 'PlanAndUserResult':
+          case 'PlanAndUserResult': {
             const newServerPlan: _ServerPlan = {
               planId: serverPlan.planId,
               lastSyncAt: userPlanSync.plan.lastSyncAt,
@@ -212,6 +212,7 @@ export const useServerSyncPlan = (
             setServerPlan(newServerPlan)
             toThrottleStateRef.current()
             break
+          }
           case '%other':
             setGlobalError(new Error('Did not expect to get here.'))
             break
@@ -230,7 +231,7 @@ export const useServerSyncPlan = (
             case 'concurrentChange':
               // FetchGQL will not throw this. It will show up as
               // 'ConcurrentChangeError' in onCompleted().
-              assertFalse()
+              return assertFalse()
             case 'clientNeedsUpdate':
               setGlobalError(e)
               return null
@@ -446,9 +447,8 @@ export const useServerSyncPlan = (
       // Actually this is possible. Eg. undo and redo that cancels the undo.
       switch (state.type) {
         case 'synced':
-        // Will let sync finish. input will probably change to non-null due to
-        // server state being updated at sync end.
         case 'syncing':
+          // Let any sync finish. Updating the server state may change the input.
           break
         case 'waitDueToError':
         case 'waitDueToThrottle':

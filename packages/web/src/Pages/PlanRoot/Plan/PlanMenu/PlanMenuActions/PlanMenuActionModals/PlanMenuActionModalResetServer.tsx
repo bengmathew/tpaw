@@ -137,7 +137,7 @@ const _Body = React.memo(
               }
               break
             case '%other':
-              assertFalse()
+              return assertFalse()
             default:
               noCase(userPlanReset)
           }

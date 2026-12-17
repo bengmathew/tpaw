@@ -1,71 +1,47 @@
+import js from '@eslint/js'
 import stylistic from '@stylistic/eslint-plugin'
-import typescript from '@typescript-eslint/eslint-plugin'
-import nextCoreWebVitals from 'eslint-config-next/core-web-vitals'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import nextVitals from 'eslint-config-next/core-web-vitals'
 import promise from 'eslint-plugin-promise'
+import tseslint from 'typescript-eslint'
 
-const typescriptFiles = ['**/*.{ts,tsx,mts,cts}']
-
-// The existing React Hooks rules are configured below.
-const nextConfig = nextCoreWebVitals.map((config) =>
-  config.rules
-    ? {
-        ...config,
-        rules: Object.fromEntries(
-          Object.entries(config.rules).filter(
-            ([rule]) => !rule.startsWith('react-hooks/'),
-          ),
-        ),
-      }
-    : config,
-)
-
-const config = [
-  {
-    ignores: [
-      '.next/**',
-      'out/**',
-      'build/**',
-      'coverage/**',
-      'public/**',
-      'rust-compiled/**',
-      '**/target/**',
-      'local/**',
-      'next-env.d.ts',
-      'pages/_error.js',
-    ],
-  },
-  ...nextConfig,
+export default defineConfig([
+  globalIgnores([
+    'coverage/**',
+    'public/**',
+    'rust-compiled/**',
+    '**/target/**',
+    'local/**',
+    'pages/_error.js',
+  ]),
+  js.configs.recommended,
+  nextVitals,
   promise.configs['flat/recommended'],
-  ...typescript.configs['flat/recommended-type-checked'].map((config) => ({
-    ...config,
-    files: typescriptFiles,
-  })),
   {
-    files: typescriptFiles,
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    extends: [tseslint.configs.recommendedTypeChecked],
+    linterOptions: {
+      reportUnusedDisableDirectives: 'off',
+    },
     languageOptions: {
-      ecmaVersion: 2018, // Allows for the parsing of modern ECMAScript features
-      sourceType: 'module', // Allows for the use of imports
-      // Needed for typescript-eslint rules that need type info.
+      ecmaVersion: 2018,
+      sourceType: 'module',
       parserOptions: {
+        projectService: true,
         tsconfigRootDir: import.meta.dirname,
-        project: ['./tsconfig.json'],
       },
     },
     rules: {
-      // Generally applicable.
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/no-namespace': 'off',
       '@typescript-eslint/require-await': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { ignoreRestSiblings: true },
+      ],
 
-      // Evaluate if necessary.
-      '@typescript-eslint/explicit-module-boundary-types': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-unused-vars': 'off',
-      '@typescript-eslint/no-var-requires': 'off',
-      '@typescript-eslint/no-use-before-define': 'off',
-      '@typescript-eslint/explicit-function-return-type': 'off',
-      '@typescript-eslint/explicit-member-accessibility': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
@@ -87,13 +63,17 @@ const config = [
   {
     plugins: { '@stylistic': stylistic },
     rules: {
-      // Project specific.
-      indent: 'off',
       'react/display-name': 'off',
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
 
-      // Evaluate if necessary.
+      // Keep the new React Compiler diagnostics visible during migration.
+      'react-hooks/immutability': 'warn',
+      'react-hooks/preserve-manual-memoization': 'warn',
+      'react-hooks/purity': 'warn',
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+
       'prefer-const': 'off',
       '@stylistic/member-delimiter-style': [
         'error',
@@ -110,6 +90,4 @@ const config = [
       ],
     },
   },
-]
-
-export default config
+])
