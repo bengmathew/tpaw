@@ -4,7 +4,7 @@
 # DOCKER BUILD SHOULD BE RUN FROM THE PARENT DIRECTORY!
 # docker build -f simulator-rust/Dockerfile -t simulator .
 # -----------------------------------------------------
-  FROM nvidia/cuda:12.9.2-devel-ubuntu24.04 AS build
+  FROM nvidia/cuda:13.5.1-devel-ubuntu24.04 AS build
   USER root
   WORKDIR /root
   
@@ -45,7 +45,7 @@
     . "$HOME/.cargo/env" && \
     cargo build --release
   
-  FROM nvidia/cuda:12.9.2-runtime-ubuntu24.04 AS runtime
+  FROM nvidia/cuda:13.5.1-runtime-ubuntu24.04 AS runtime
   USER root
   WORKDIR /root/simulator-rust
 

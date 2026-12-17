@@ -17,7 +17,7 @@
     "test:prisma": "npm run build && node --test test/prisma-*.test.mjs",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "prestart:dev": "npm run prisma:generate",
-    "start:dev": "tsc-watch --compileCommand \"node ./node_modules/typescript-native/bin/tsc\" --noClear --onSuccess \"node --import ./dist/instrument.js . serve\"",
+    "start:dev": "tsc-watch --compileCommand \"npx tsc\" --noClear --onSuccess \"node --import ./dist/instrument.js . serve\"",
     "start": "node --import ./dist/instrument.js . serve",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix"
   },

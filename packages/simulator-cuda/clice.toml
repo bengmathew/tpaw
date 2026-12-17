@@ -1,0 +1,11 @@
+[diagnostics]
+slow_clang_tidy_checks = true
+
+[[rules]]
+patterns = ["**/*.cu"]
+# Clice's Clang frontend needs the CCCL fallback for NVCC atomic built-ins.
+append = ["-U__CUDACC_DEVICE_ATOMIC_BUILTINS__"]
+
+[[rules]]
+# Use the test build so Clice sees the TEST_CASE blocks in CUDA sources.
+compile_commands = ["buildtest"]
