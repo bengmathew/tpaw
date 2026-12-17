@@ -48,14 +48,15 @@ cliDevUserPlan
 
       const initTimestamp = fGet(timestamps[0]) - 1000 * 60
       let currParams = startingParams(initTimestamp)
-      const paramsChangeHistory: ReturnType<
-        typeof _applyChange
-      >['historyItem'][] = [
+      const paramsChangeHistory = [
         {
           planParamsChangeId: randomUUID(),
           timestamp: new Date(initTimestamp),
           reverseDiff: [],
-          change: { type: 'startCopiedFromBeforeHistory', value: null },
+          change: {
+            type: 'startCopiedFromBeforeHistory',
+            value: null,
+          } satisfies PlanParamsChangeActionCurrent,
         },
         ...timestamps.map((timestamp) => {
           assert(currParams.wealth.portfolioBalance.updatedHere)
@@ -116,10 +117,10 @@ const _applyChange = (
   clone.results = { displayedAssetAllocation: { stocks: 0.5 } }
 
   const reverseDiff = jsonpatch.compare(clone, params)
-  const change = {
+  const change: PlanParamsChangeActionCurrent = {
     type: 'setCurrentPortfolioBalance',
     value,
-  } as PlanParamsChangeActionCurrent
+  }
   return {
     historyItem: {
       planParamsChangeId: randomUUID(),

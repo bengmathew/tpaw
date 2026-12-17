@@ -61,12 +61,12 @@ export const PothosUser = builder.prismaObject('User', {
         if (plans.length === 0) {
           switch (whereAlt.type) {
             case 'main':
-              assertFalse()
+              return assertFalse()
             case 'planId':
             case 'slug':
               return null
             default:
-              noCase(whereAlt)
+              return noCase(whereAlt)
           }
         }
         return fGet(plans[0])

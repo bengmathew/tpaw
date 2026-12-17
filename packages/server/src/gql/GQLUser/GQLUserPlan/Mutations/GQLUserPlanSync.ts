@@ -1,6 +1,5 @@
 import {
   API,
-  PlanParams,
   PlanParamsChangeActionCurrent,
   SomePlanParams,
   TimestampedPlanParams,

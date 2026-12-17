@@ -52,7 +52,7 @@ builder.mutationField('userPlanCreate', (t) =>
     type: PothosPlanAndUserResult,
     authScopes: (_, args, ctx) => ctx.user?.id === args.input.userId,
     args: { input: t.arg({ type: Input }) },
-    resolve: async (__, { input }, context) => {
+    resolve: async (__, { input }) => {
       const { userId, label, plan } = API.UserPlanCreate.check(input).force()
 
       const newPlan = await serialTransaction(

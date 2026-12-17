@@ -19,14 +19,14 @@
     "prestart:dev": "npm run prisma:generate",
     "start:dev": "tsc-watch --compileCommand \"npx tsc\" --noClear --onSuccess \"node --import ./dist/instrument.js . serve\"",
     "start": "node --import ./dist/instrument.js . serve",
-    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix"
+    "lint": "eslint src"
   },
   "dependencies": {
-    "@apollo/server": "^5.5.4",
-    "@as-integrations/express5": "^1.1.2",
+    "@apollo/server": "^6.0.0",
+    "@as-integrations/express5": "^2.0.0",
     "@google-cloud/logging": "^12.3.1",
     "@google-cloud/storage": "^9.0.0",
-    "@inquirer/confirm": "^7.0.0",
+    "@inquirer/confirm": "^8.0.1",
     "@pothos/core": "^4.18.1",
     "@pothos/plugin-prisma": "^4.17.4",
     "@pothos/plugin-scope-auth": "^4.6.0",
@@ -43,7 +43,7 @@
     "fast-json-patch": "^3.1.1",
     "firebase-admin": "^14.5.1",
     "fs-extra": "^11.1.1",
-    "graphql": "^16.15.0",
+    "graphql": "^17.1.0",
     "json-guard": "^1.0.1",
     "lodash": "^4.17.21",
     "luxon": "^3.3.0",
@@ -53,6 +53,7 @@
     "table": "^6.8.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/cors": "^2.8.16",
     "@types/express": "^5.0.6",
     "@types/fs-extra": "^11.0.1",
@@ -60,16 +61,14 @@
     "@types/luxon": "^3.2.0",
     "@types/morgan": "^1.9.9",
     "@types/node": "^26.6.11",
-    "@typescript-eslint/eslint-plugin": "^8.75.0",
-    "@typescript-eslint/parser": "^8.75.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-promise": "^7.3.0",
     "globals": "^17.15.0",
     "prettier": "^3.0.0",
     "prettier-plugin-prisma": "^5.0.0",
     "prisma": "7.10.1",
     "tsc-watch": "^7.2.1",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-native": "npm:typescript@^7.0.2"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

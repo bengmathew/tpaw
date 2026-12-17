@@ -1,22 +1,32 @@
-import tsPlugin from '@typescript-eslint/eslint-plugin'
-import promise from 'eslint-plugin-promise'
+import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
+import promise from 'eslint-plugin-promise'
 import globals from 'globals'
+import tseslint from 'typescript-eslint'
 
-export default defineConfig(
-  globalIgnores(['dist/', 'generated/', 'src/generated/prisma/']),
+export default defineConfig([
+  globalIgnores([
+    'eslint.config.js',
+    'dist/**',
+    'generated/**',
+    'src/generated/prisma/**',
+  ]),
   {
-    files: ['{src,apps,libs,test}/**/*.ts'],
+    files: ['src/**/*.{ts,tsx,mts,cts}'],
     extends: [
-      tsPlugin.configs['flat/recommended-type-checked'],
+      js.configs.recommended,
+      tseslint.configs.recommendedTypeChecked,
       promise.configs['flat/recommended'],
     ],
+    linterOptions: {
+      reportUnusedDisableDirectives: 'off',
+    },
     languageOptions: {
       ecmaVersion: 2018,
       sourceType: 'module',
       globals: globals.node,
       parserOptions: {
-        project: './tsconfig.json',
+        projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -25,7 +35,10 @@ export default defineConfig(
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/no-namespace': 'off',
       '@typescript-eslint/require-await': 'off',
-      '@typescript-eslint/no-unused-vars': 'warn',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { ignoreRestSiblings: true },
+      ],
     },
   },
-)
+])

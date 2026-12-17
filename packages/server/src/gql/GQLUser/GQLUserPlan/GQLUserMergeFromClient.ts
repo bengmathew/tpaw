@@ -84,7 +84,7 @@ builder.mutationField('userMergeFromClient', (t) =>
     type: ReturnType,
     authScopes: (_, args, ctx) => ctx.user?.id === args.input.userId,
     args: { input: t.arg({ type: Input }) },
-    resolve: async (__, { input }, context, info) => {
+    resolve: async (__, { input }) => {
       const { userId, guestPlan, linkPlan, nonPlanParams } =
         API.UserMergeFromClient.check(input).force()
 

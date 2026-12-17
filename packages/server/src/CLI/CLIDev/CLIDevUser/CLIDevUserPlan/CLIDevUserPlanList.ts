@@ -5,7 +5,7 @@ import { cliDevUserPlan } from './CLIDevUserPlan.js'
 
 cliDevUserPlan
   .command('list <email>')
-  .action(async (email: string, planSlug: string) => {
+  .action(async (email: string) => {
     const userId = fGet(await Clients.firebaseAuth.getUserByEmail(email)).uid
     const plans = await Clients.prisma.planWithHistory.findMany({
       where: { userId },

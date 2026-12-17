@@ -1,4 +1,4 @@
-import { block, getAppPaths } from '@tpaw/common'
+import { getAppPaths } from '@tpaw/common'
 import { loadEnvFile } from 'node:process'
 import { fGet } from './Utils/Utils.js'
 
@@ -23,8 +23,8 @@ export const Config = {
   },
   interServerToken: fGet(process.env['INTER_SERVER_TOKEN']),
   isProduction: process.env['NODE_ENV'] === 'production',
-  printServer:{
-    url: fGet(process.env['PRINTSERVER_URL'])
+  printServer: {
+    url: fGet(process.env['PRINTSERVER_URL']),
   },
   frontend: {
     paths: getAppPaths(new URL(fGet(process.env['WEBSITE_URL']))),
