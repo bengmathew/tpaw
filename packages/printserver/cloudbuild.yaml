@@ -2,9 +2,18 @@ steps:
   - name: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
     id: Deploy Printserver from source
     entrypoint: bash
+    env:
+      - 'DEPLOY_PROJECT=$PROJECT_ID'
+      - 'DEPLOY_BUILD_ID=$BUILD_ID'
+      - 'PROMOTE=${_PROMOTE}'
     args:
       - -ceu
       - |
+        case "$$PROMOTE" in
+          true|false) ;;
+          *) printf '_PROMOTE must be true or false.\n' >&2; exit 1 ;;
+        esac
+
         source_dir=$$(mktemp -d)
         trap 'rm -rf -- "$$source_dir"' EXIT
 
@@ -12,17 +21,29 @@ steps:
         cp package.json package-lock.json tsconfig.json .puppeteerrc.cjs "$$source_dir/"
         cp -R src "$$source_dir/"
 
+        revision_suffix="source-$$DEPLOY_BUILD_ID"
         gcloud run deploy printserver \
-          --project="$PROJECT_ID" \
+          --project="$$DEPLOY_PROJECT" \
           --region=us-central1 \
           --source="$$source_dir" \
           --base-image=us-central1-docker.pkg.dev/serverless-runtimes/google-24-full/runtimes/nodejs26 \
           --automatic-updates \
           --remove-env-vars=PUPPETEER_EXECUTABLE_PATH \
+          --revision-suffix="$$revision_suffix" \
           --no-traffic \
           --tag=source-preview \
           --quiet
 
+        if [[ $$PROMOTE == true ]]; then
+          gcloud run services update-traffic printserver \
+            --project="$$DEPLOY_PROJECT" \
+            --region=us-central1 \
+            --to-revisions="printserver-$$revision_suffix=100" \
+            --quiet
+        fi
+
+substitutions:
+  _PROMOTE: 'false'
 options:
   logging: CLOUD_LOGGING_ONLY
 timeout: 1600s

@@ -1,4 +1,4 @@
-import express from 'express'
+import express, { type Response } from 'express'
 import {
   type JSONGuard,
   chain,
@@ -57,10 +57,7 @@ async function _impl() {
       viewportHeight: 1000,
       devicePixelRatio: 4,
     }
-    const pdfBytes = await _generatePDF(args)
-    res.set('Content-Type', 'application/pdf')
-    res.set('Content-Length', `${pdfBytes.length}`)
-    res.end(pdfBytes)
+    _sendPDF(res, await _generatePDF(args))
   })
   server.get('/crash', () => {
     throw new Error('crash')
@@ -78,10 +75,7 @@ async function _impl() {
 
     const body: unknown = req.body
     const args = argsGuard(body).force()
-    const pdfBytes = await _generatePDF(args)
-    res.set('Content-Type', 'application/pdf')
-    res.set('Content-Length', `${pdfBytes.length}`)
-    res.end(pdfBytes)
+    _sendPDF(res, await _generatePDF(args))
   })
 
   server.listen(Config.port)
@@ -102,16 +96,22 @@ const argsGuard: JSONGuard<Args> = object({
   devicePixelRatio: chain(number, integer, gte(1)),
 })
 
+const _sendPDF = (res: Response, pdfBytes: Uint8Array) => {
+  res.set('Content-Type', 'application/pdf')
+  // Calling write() before end() sends the PDF in chunks, without a
+  // Content-Length. Cloud Run limits other responses to 32 MiB.
+  res.write(pdfBytes)
+  res.end()
+}
+
 const _generatePDF = async (args: Args) => {
   console.dir('generatePDF:start')
 
-  let start = Date.now()
-  const sStart = start
+  const start = Date.now()
 
   // ---- Create Page ----
   const page = await browser.newPage()
   console.dir(`generatePDF:createPage ${Date.now() - start}`)
-  start = Date.now()
 
   try {
     const result = await Promise.race([
@@ -122,7 +122,7 @@ const _generatePDF = async (args: Args) => {
       }),
     ])
     if (result === 'timeout') throw new Error('PDF Generation timeout.')
-    console.dir(`generatePDF:total ${Date.now() - sStart}`)
+    console.dir(`generatePDF:total ${Date.now() - start}`)
     return result
   } finally {
     await page.close()
