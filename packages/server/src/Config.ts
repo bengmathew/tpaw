@@ -38,7 +38,6 @@ export const Config = {
     // JSON key file.
     applicationDefaultCredentials:
       process.env['GOOGLE_APPLICATION_CREDENTIALS'],
-    transientDataBucket: fGet(process.env['TRANSIENT_DATA_BUCKET']),
   },
   postmark: {
     apiToken: fGet(process.env['POSTMARK_API_TOKEN']),

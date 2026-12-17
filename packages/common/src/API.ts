@@ -31,7 +31,7 @@ import { fGet } from './Utils'
 
 export namespace API {
   // Update this if the client needs to be forced to update.
-  export const version = '3'
+  export const version = '4'
   // Update this if the you want to inform the user there is a new version
   // available, if they want to update.
   export const clientVersion = '1'
@@ -333,22 +333,8 @@ export namespace API {
   }
 
   export namespace GeneratePDFReport {
-    export const check = (x: {
-      url: string
-      auth?: string | null
-      viewportWidth: number
-      viewportHeight: number
-      devicePixelRatio: number
-    }) =>
-      object({
-        url: string,
-        auth: nullable(string),
-        viewportWidth: chain(number, integer, gte(1)),
-        viewportHeight: chain(number, integer, gte(1)),
-        devicePixelRatio: chain(number, integer, gte(1)),
-      })(x)
-
-    export type Input = InputTypeFromCheck<typeof check>
+    export const check = (x: { params: string }) =>
+      object({ params: string })(x)
   }
 
   export namespace CreateLinkBasedPlan {
@@ -359,5 +345,3 @@ export namespace API {
   }
 
 }
-
-type InputTypeFromCheck<T> = T extends JSONGuard<infer U, infer V> ? U : never

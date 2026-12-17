@@ -45,7 +45,15 @@ const hooks = registerHooks({
     if (url === configURL) {
       return {
         format: 'module',
-        source: 'export const Config = {}',
+        source: `
+          import { getAppPaths } from '@tpaw/common'
+          export const Config = {
+            frontend: { paths: getAppPaths(new URL('https://website.test')) },
+            printServer: { url: 'https://print.test' },
+            interServerToken: 'test-token',
+            debug: { authHeader: 'Basic test-credentials' },
+          }
+        `,
         shortCircuit: true,
       }
     }
@@ -274,4 +282,58 @@ test('non-null resolver errors still propagate to the root', async () => {
   assert.equal(result.data, null)
   assert.equal(result.errors[0].message, 'Crash!')
   assert.deepEqual(result.errors[0].path, ['crash'])
+})
+
+const generatePDF = (input) =>
+  execute(
+    `mutation ($input: GeneratePDFReportInput!) {
+      generatePDFReport(input: $input) { pdfBase64 }
+    }`,
+    { input },
+  )
+
+test('PDF reports only open our own print page and return the PDF', async (t) => {
+  const pdf = Buffer.from([0x25, 0x50, 0x44, 0x46, 0x00, 0xff])
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => {
+    return new Response(pdf)
+  })
+  const params = JSON.stringify({ label: 'a&b=c#d https://evil.test/?x=1 é' })
+
+  const data = dataOf(await generatePDF({ params }))
+  assert.deepEqual(Buffer.from(data.generatePDFReport.pdfBase64, 'base64'), pdf)
+
+  const [printURL, request] = fetchMock.mock.calls[0].arguments
+  assert.equal(`${printURL}`, 'https://print.test/print')
+  assert.equal(
+    request.headers.Authorization,
+    'Basic test-credentials, Bearer test-token',
+  )
+  const { url, ...rest } = JSON.parse(request.body)
+  const { origin, pathname, search, hash } = new URL(url)
+  assert.equal(origin, 'https://website.test')
+  assert.equal(pathname, '/server-side-print')
+  assert.equal(search, '')
+  // This is how ServerSidePrint.tsx reads it.
+  assert.equal(new URLSearchParams(hash.slice(1)).get('params'), params)
+  assert.deepEqual(rest, {
+    auth: 'test-credentials',
+    viewportWidth: 1500,
+    viewportHeight: 1000,
+    devicePixelRatio: 2,
+  })
+})
+
+test('PDF reports reject a URL from the client', async (t) => {
+  const fetchMock = t.mock.method(globalThis, 'fetch')
+  const result = await generatePDF({ params: '{}', url: 'https://evil.test' })
+  assert.match(result.errors[0].message, /unknown field "url"/)
+  assert.equal(fetchMock.mock.callCount(), 0)
+})
+
+test('PDF reports fail if the print server fails', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => {
+    return new Response('Forbidden', { status: 403 })
+  })
+  const result = await generatePDF({ params: '{}' })
+  assert.equal(result.errors.length, 1)
 })

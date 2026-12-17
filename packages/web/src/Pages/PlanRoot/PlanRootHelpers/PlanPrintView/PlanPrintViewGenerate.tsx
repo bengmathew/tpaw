@@ -4,12 +4,11 @@ import {
   faSpinnerThird,
 } from '@fortawesome/pro-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { assert, block, fGet, getAppPaths, noCase } from '@tpaw/common'
+import { assert, block, noCase } from '@tpaw/common'
 import React, { useEffect, useRef, useState } from 'react'
 import { useMutation } from 'react-relay'
 import { graphql } from 'relay-runtime'
 import { useDefaultErrorHandlerForNetworkCall } from '../../../App/GlobalErrorBoundary'
-import { Config } from '../../../Config'
 import { mainPlanColors } from '../../Plan/UsePlanColors'
 import {
   PlanPrintViewArgs,
@@ -35,7 +34,7 @@ export const PlanPrintViewGenerate = React.memo(
       | { type: 'idle' }
       | { type: 'waitingForLinkToEmbed' }
       | { type: 'generating' }
-      | { type: 'generated'; pdfLink: URL }
+      | { type: 'generated'; pdfURL: string }
     >({ type: 'idle' })
 
     const [commit] =
@@ -44,7 +43,7 @@ export const PlanPrintViewGenerate = React.memo(
           $input: GeneratePDFReportInput!
         ) {
           generatePDFReport(input: $input) {
-            pdfURL
+            pdfBase64
           }
         }
       `)
@@ -52,41 +51,25 @@ export const PlanPrintViewGenerate = React.memo(
     const cleanupRef = useRef<null | (() => void)>(null)
 
     const handleGenerateEvent = (linkToEmbed: string | null) => {
-      console.dir(linkToEmbed)
-      const url = block(() => {
-        const params: PlanPrintViewArgsServerSide = {
-          fixed: fixedArgs,
-          settings: {
-            isServerSidePrint: true,
-            pageSize: settings.pageSize,
-            linkToEmbed,
-            alwaysShowAllMonths: settings.alwaysShowAllMonths,
-          },
-        }
-        const appPaths = getAppPaths(new URL(Config.client.urls.deployment))
-        const url = new URL(appPaths.serverSidePrint())
-        // Fragments stay in the browser, avoiding the CDN's request URL limit.
-        url.hash = new URLSearchParams({
-          params: JSON.stringify(params),
-        }).toString()
-        return url.toString()
-      })
-      const { dispose } = commit({
-        variables: {
-          input: {
-            url,
-            auth: Config.client.debug.authHeader
-              ? fGet(Config.client.debug.authHeader.split(' ')[1])
-              : null,
-            viewportWidth: 1500,
-            viewportHeight: 1000,
-            devicePixelRatio: 2,
-          },
+      const params: PlanPrintViewArgsServerSide = {
+        fixed: fixedArgs,
+        settings: {
+          isServerSidePrint: true,
+          pageSize: settings.pageSize,
+          linkToEmbed,
+          alwaysShowAllMonths: settings.alwaysShowAllMonths,
         },
-        onCompleted: ({ generatePDFReport: { pdfURL } }) => {
+      }
+      const { dispose } = commit({
+        variables: { input: { params: JSON.stringify(params) } },
+        onCompleted: ({ generatePDFReport: { pdfBase64 } }) => {
           assert(cleanupRef.current)
           cleanupRef.current = null
-          setState({ type: 'generated', pdfLink: new URL(pdfURL) })
+          const binary = atob(pdfBase64)
+          const bytes = new Uint8Array(binary.length)
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+          const blob = new Blob([bytes], { type: 'application/pdf' })
+          setState({ type: 'generated', pdfURL: URL.createObjectURL(blob) })
         },
         onError: (e) => {
           defaultErrorHandlerForNetworkCall({
@@ -121,6 +104,12 @@ export const PlanPrintViewGenerate = React.memo(
         cleanupRef.current?.()
       }
     }, [])
+
+    const pdfURL = state.type === 'generated' ? state.pdfURL : null
+    useEffect(() => {
+      if (!pdfURL) return
+      return () => URL.revokeObjectURL(pdfURL)
+    }, [pdfURL])
 
     const planColors = mainPlanColors
 
@@ -170,15 +159,14 @@ export const PlanPrintViewGenerate = React.memo(
               )
             case 'generated':
               return (
-                <button
+                <a
                   className="text-lg flex items-center justify-center gap-x-2 py-3 px-4 w-full"
-                  onClick={() => {
-                    window.open(state.pdfLink.toString(), '_blank')
-                  }}
+                  href={state.pdfURL}
+                  download="TPAW Planner Report.pdf"
                 >
                   <FontAwesomeIcon icon={faDownload} />
                   Download PDF
-                </button>
+                </a>
               )
             default:
               noCase(state)

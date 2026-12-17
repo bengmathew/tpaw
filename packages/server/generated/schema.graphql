@@ -7,15 +7,11 @@ input CreateLinkBasedPlanInput {
 }
 
 input GeneratePDFReportInput {
-  auth: String
-  devicePixelRatio: Int!
-  url: String!
-  viewportHeight: Int!
-  viewportWidth: Int!
+  params: String!
 }
 
 type GeneratePDFReportOutput {
-  pdfURL: String!
+  pdfBase64: String!
 }
 
 type LinkBasedPlan {

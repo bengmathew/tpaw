@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bdd91d470da23f428f8a5acbb21ccb03>>
+ * @generated SignedSource<<a5d2b837fb836f28cbad77203d4910d8>>
  * @lightSyntaxTransform
  */
 
@@ -9,18 +9,14 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type GeneratePDFReportInput = {
-  auth?: string | null | undefined;
-  devicePixelRatio: number;
-  url: string;
-  viewportHeight: number;
-  viewportWidth: number;
+  params: string;
 };
 export type PlanPrintViewGenerateGeneratePDFReportMutation$variables = {
   input: GeneratePDFReportInput;
 };
 export type PlanPrintViewGenerateGeneratePDFReportMutation$data = {
   readonly generatePDFReport: {
-    readonly pdfURL: string;
+    readonly pdfBase64: string;
   };
 };
 export type PlanPrintViewGenerateGeneratePDFReportMutation = {
@@ -55,7 +51,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "pdfURL",
+        "name": "pdfBase64",
         "storageKey": null
       }
     ],
@@ -80,16 +76,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "92b004c950cba5f36dbccf3e69eb4076",
+    "cacheID": "fc6d46193007209fbad2ef88c0db2ae1",
     "id": null,
     "metadata": {},
     "name": "PlanPrintViewGenerateGeneratePDFReportMutation",
     "operationKind": "mutation",
-    "text": "mutation PlanPrintViewGenerateGeneratePDFReportMutation(\n  $input: GeneratePDFReportInput!\n) {\n  generatePDFReport(input: $input) {\n    pdfURL\n  }\n}\n"
+    "text": "mutation PlanPrintViewGenerateGeneratePDFReportMutation(\n  $input: GeneratePDFReportInput!\n) {\n  generatePDFReport(input: $input) {\n    pdfBase64\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c454cda951bfcf7a1909d0d3b5227f2d";
+(node as any).hash = "8b60cf1c09e5e3cddcf4c9ebb23d217b";
 
 export default node;

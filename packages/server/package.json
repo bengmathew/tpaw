@@ -25,7 +25,6 @@
     "@apollo/server": "^6.0.0",
     "@as-integrations/express5": "^2.0.0",
     "@google-cloud/logging": "^12.3.1",
-    "@google-cloud/storage": "^9.0.0",
     "@inquirer/confirm": "^8.0.1",
     "@pothos/core": "^4.18.1",
     "@pothos/plugin-prisma": "^4.17.4",

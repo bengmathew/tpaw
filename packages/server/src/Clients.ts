@@ -1,5 +1,4 @@
 import { Logging } from '@google-cloud/logging'
-import { Storage } from '@google-cloud/storage'
 import { applicationDefault, initializeApp, type App } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import postmark from 'postmark'
@@ -44,12 +43,6 @@ export class Clients {
         credential: applicationDefault(),
       })
     return getAuth(this._firebase)
-  }
-
-  private static _gcs: Storage | null = null
-  static get gcs() {
-    if (!this._gcs) this._gcs = new Storage()
-    return this._gcs
   }
 
   private static _logging: Logging | null = null
