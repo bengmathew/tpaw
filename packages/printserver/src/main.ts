@@ -18,7 +18,10 @@ async function main() {
         httpHeaders: false,
         httpBodies: [],
         stackFrameVariables: false,
+        urlQueryParams: false,
       },
+      beforeBreadcrumb: (breadcrumb) =>
+        breadcrumb.category === 'console' ? null : breadcrumb,
     })
 
     // Initialize Sentry before loading Express.

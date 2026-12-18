@@ -9,7 +9,12 @@ export const sentryOptions = {
   dataCollection: {
     httpBodies: [],
     graphQL: { document: false, variables: false },
+    databaseQueryData: false,
+    stackFrameVariables: false,
+    urlQueryParams: false,
   },
+  beforeBreadcrumb: (breadcrumb) =>
+    breadcrumb.category === 'console' ? null : breadcrumb,
   beforeSend(event) {
     if (event.request?.url) {
       const url = new URL(event.request.url)

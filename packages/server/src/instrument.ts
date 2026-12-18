@@ -9,6 +9,10 @@ Sentry.init({
   ],
   tracesSampleRate: 0.01,
   dataCollection: {
-    httpBodies: ['incomingRequest', 'outgoingRequest'],
+    httpBodies: [],
+    graphQL: { document: false, variables: false },
+    databaseQueryData: false,
+    stackFrameVariables: false,
+    urlQueryParams: false,
   },
 })

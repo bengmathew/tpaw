@@ -168,8 +168,7 @@ export namespace PlanFileDataFns {
     const str = await file.text()
     const check = guard(str)
     if (check.error) {
-      console.dir(check.message)
-      Sentry.captureException(new Error(`Error opening file: ${check.message}`))
+      Sentry.captureException(new Error(`Error opening file`))
     }
     return check.error ? null : check.value
   }

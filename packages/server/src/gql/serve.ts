@@ -283,11 +283,8 @@ const sentryPlugin: ApolloServerPlugin = {
             scope.setUser(user ? { id: user.id } : null)
             // Annotate whether failing operation was query/mutation/subscription
             scope.setTag('kind', ctx.operation?.operation)
-            // Log query and variables as extras
-            // (make sure to strip out sensitive data!)
             scope.setExtra('sessionId', sessionId)
-            scope.setExtra('query', ctx.request.query)
-            scope.setExtra('variables', ctx.request.variables)
+            scope.setExtra('operationName', ctx.operationName)
             if (err.path) {
               // We can also add the path as breadcrumb
               scope.addBreadcrumb({

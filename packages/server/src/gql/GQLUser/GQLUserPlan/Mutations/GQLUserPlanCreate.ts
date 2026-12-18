@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/node'
 import {
   API,
   PlanParamsChangeAction,
@@ -120,25 +119,7 @@ export const userPlanCreate = async (
     },
     reverseHeadIndex,
   }
-  try {
-    return await tx.planWithHistory.create({
-      data: createData,
-    })
-  } catch (e) {
-    Sentry.captureMessage(
-      JSON.stringify({
-        userId,
-        createData,
-        slugs: {
-          before: currPlans.map((x) => x.slug),
-          after: (
-            await tx.planWithHistory.findMany({
-              where: { userId },
-            })
-          ).map((x) => x.slug),
-        },
-      }),
-    )
-    throw e
-  }
+  return await tx.planWithHistory.create({
+    data: createData,
+  })
 }
