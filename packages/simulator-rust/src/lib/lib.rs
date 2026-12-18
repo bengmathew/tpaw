@@ -1,5 +1,4 @@
 pub mod cli;
-pub mod clients;
 pub mod config;
 pub mod constants;
 pub mod cuda_bridge;

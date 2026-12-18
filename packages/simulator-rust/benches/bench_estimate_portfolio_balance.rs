@@ -1,4 +1,6 @@
-use criterion::{black_box, criterion_group, Criterion};
+use std::hint::black_box;
+
+use criterion::{criterion_group, Criterion};
 use simulator::{
     estimate_portfolio_balance::{
         estimate_portfolio_balance,

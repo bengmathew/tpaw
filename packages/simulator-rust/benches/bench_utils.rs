@@ -1,4 +1,6 @@
-use criterion::{black_box, criterion_group, Criterion};
+use std::hint::black_box;
+
+use criterion::{criterion_group, Criterion};
 use rand::Rng;
 use simulator::utils::fget_item_at_or_before_key::FGetItemAtOrBeforeKey;
 

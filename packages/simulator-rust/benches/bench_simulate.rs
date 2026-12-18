@@ -1,4 +1,6 @@
-use criterion::{black_box, criterion_group, Criterion};
+use std::hint::black_box;
+
+use criterion::{criterion_group, Criterion};
 use dotenv::dotenv;
 use simulator::{
     market_data::downloaded_market_data::{dowload_data, get_market_data_series_for_simulation},
